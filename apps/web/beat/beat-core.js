@@ -263,6 +263,7 @@ export function createTracker(opts = {}) {
   }
 
   function readMode(mode, clock) {
+    if (clock.anchored && clock.init) return readAnchored(mode, clock);
     // pick the tempo candidate whose fold piles up most sharply, gently preferring the given BPM
     let best = -1;
     let bestScore = -1e9;
@@ -281,7 +282,6 @@ export function createTracker(opts = {}) {
     clock.cand[mode] = best;
     const globalPeak = combine(best, mode);
     const tempoConf = clamp01((globalPeak - 3) / 2);
-    if (clock.anchored && clock.init) return readAnchored(mode, clock, best, globalPeak, tempoConf);
     // peak, refined between bins
     let i = 0;
     for (let k = 1; k < K; k++) if (comb[k] > comb[i]) i = k;
@@ -312,59 +312,102 @@ export function createTracker(opts = {}) {
 
   // After a tap. The tap says where the beat is; the first clear fold after it is kept as a
   // template: the rhythm's shape with the beat at zero (in merengue the loudest pile can sit off
-  // the beat). From then on the clock follows that shape, searching only near where the clock
-  // already is, so the mic can correct the tap's error and the band's drift but never hop to the
-  // off-beat.
-  function readAnchored(mode, clock, best, globalPeak, tempoConf) {
-    const f = freq[best];
-    let ph = clock.T * f;
-    ph -= Math.floor(ph);
-    const c0 = ph * K; // where the clock puts the beat, in bins of this fold
-    const ci = Math.round(c0);
-    const at = (k) => comb[(((k + ci) % K) + K) % K]; // the fold, read from the clock's beat
+  // the beat). From then on the clock follows that shape: every tempo within 1.2% of the clock's,
+  // every shift within an eighth of a beat of the clock's beat, and the best match wins. So the mic
+  // can correct the tap's error and the band's drift but never hop to the off-beat.
+  function readAnchored(mode, clock) {
+    const fc = 1 / clock.P;
+    const reach = Math.round(K * 0.12); // follows drift; the tap snap already took out the tap's own error
+    const binOf = (c) => {
+      let ph = clock.T * freq[c];
+      ph -= Math.floor(ph);
+      return Math.round(ph * K); // where the clock puts the beat, in bins of this fold
+    };
+    const at = (ci, k) => comb[(((k + ci) % K) + K) % K];
+    let near = 0;
+    for (let c = 1; c < C; c++) if (Math.abs(freq[c] - fc) < Math.abs(freq[near] - fc)) near = c;
     let tpl = clock.tpl[mode];
-    if (!tpl && globalPeak >= 3) {
-      // centre the shape on the onset pile nearest the tap: a tap lands a few tens of ms off, and
-      // the beat nearly always carries some onset of its own
-      const r = Math.round(K * 0.08);
-      let snap = 0;
-      let best = 0.5;
-      for (let d = -r; d <= r; d++) {
-        const x = at(d);
-        if (x > best && x >= at(d - 1) && x >= at(d + 1)) { best = x; snap = d; }
+
+    if (!tpl) {
+      const gp = combine(near, mode);
+      const ci = binOf(near);
+      if (gp >= 3) {
+        // the fold is clear: keep its shape, centred on the onset pile nearest the tap (a tap
+        // lands a few tens of ms off, and the beat nearly always carries some onset of its own)
+        const r = Math.round(K * 0.08);
+        let snap = 0;
+        let top = 0.5;
+        for (let d = -r; d <= r; d++) {
+          const x = at(ci, d);
+          if (x > top && x >= at(ci, d - 1) && x >= at(ci, d + 1)) { top = x; snap = d; }
+        }
+        tpl = clock.tpl[mode] = new Float64Array(K);
+        for (let k = 0; k < K; k++) tpl[k] = at(ci, k + snap);
+        clock.cand[mode] = near;
+      } else {
+        // no clear shape yet: coast on the tap (chasing the nearest pile can walk the clock onto
+        // a 16th note)
+        let phi = ci / K;
+        phi -= Math.floor(phi);
+        return { f: freq[near], phi, conf: 0, tempoConf: 0, peak: gp, ratio: 0, bpm: freq[near] * 60, anchored: true };
       }
-      tpl = clock.tpl[mode] = new Float64Array(K);
-      for (let k = 0; k < K; k++) tpl[k] = at(k + snap);
     }
-    const reach = Math.round(K * 0.2);
-    let bestD = 0;
-    let bestC = -Infinity;
-    const corr = new Float64Array(2 * reach + 1);
-    for (let d = -reach; d <= reach; d++) {
-      let c = 0;
-      if (tpl) for (let k = 0; k < K; k++) c += tpl[k] * at(k + d);
-      else c = at(d); // no shape yet: the nearest pile
-      c /= tpl ? K : 1;
-      corr[d + reach] = c;
-      if (c > bestC) { bestC = c; bestD = d; }
+
+    let tn = 0;
+    for (let k = 0; k < K; k++) tn += tpl[k] * tpl[k];
+    const match = (c) => {
+      combine(c, mode);
+      let cn = 0;
+      for (let k = 0; k < K; k++) cn += comb[k] * comb[k];
+      const norm = Math.sqrt(tn * cn) || 1;
+      const ci = binOf(c);
+      let bd = 0;
+      let bc = -Infinity;
+      const corr = new Float64Array(2 * reach + 1);
+      for (let d = -reach; d <= reach; d++) {
+        let x = 0;
+        for (let k = 0; k < K; k++) x += tpl[k] * at(ci, k + d);
+        x /= norm; // -1..1: how well the rhythm still has the shape it had at the tap
+        corr[d + reach] = x;
+        if (x > bc) { bc = x; bd = d; }
+      }
+      let off = 0;
+      if (bd > -reach && bd < reach) {
+        const a = corr[bd + reach - 1];
+        const b = corr[bd + reach];
+        const e = corr[bd + reach + 1];
+        const den = a - 2 * b + e;
+        if (den < 0) off = Math.max(-0.5, Math.min(0.5, (0.5 * (a - e)) / den));
+      }
+      return { c, ci, d: bd, off, corr: bc };
+    };
+
+    let best = null;
+    let cur = null;
+    for (let c = 0; c < C; c++) {
+      if (Math.abs(freq[c] / fc - 1) > 0.012) continue;
+      const m = match(c);
+      if (!best || m.corr > best.corr) best = m;
+      if (c === clock.cand[mode]) cur = m;
     }
-    let off = 0;
-    if (bestD > -reach && bestD < reach) {
-      const a = corr[bestD + reach - 1];
-      const b = corr[bestD + reach];
-      const e = corr[bestD + reach + 1];
-      const den = a - 2 * b + e;
-      if (den < 0) off = Math.max(-0.5, Math.min(0.5, (0.5 * (a - e)) / den));
-    }
-    let phi = (ci + bestD + off) / K;
+    if (!best) best = match(near);
+    if (cur && cur.corr >= best.corr - 0.02) best = cur;
+    clock.cand[mode] = best.c;
+    match(best.c); // leave this fold in comb[]
+
+    let phi = (best.ci + best.d + best.off) / K;
     phi -= Math.floor(phi);
-    const conf = tpl ? clamp01((bestC - 0.3) / 0.4) : clamp01((bestC - 2) / 2);
-    if (tpl && conf > 0.6) {
-      // let the shape follow the song slowly (a new section, the room filling up)
-      const shift = ci + bestD;
-      for (let k = 0; k < K; k++) tpl[k] = 0.97 * tpl[k] + 0.03 * comb[(((k + shift) % K) + K) % K];
+    const conf = clamp01((best.corr - 0.3) / 0.4);
+    if (conf > 0.6 && Math.abs(best.d + best.off) <= 1) {
+      // let the shape follow the song slowly (a new section, the room filling up), only while the
+      // clock sits where the shape says, so the shape cannot walk the clock off the beat
+      const shift = best.ci + best.d;
+      for (let k = 0; k < K; k++) tpl[k] = 0.99 * tpl[k] + 0.01 * comb[(((k + shift) % K) + K) % K];
     }
-    return { f, phi, conf, tempoConf, peak: bestC, ratio: 0, bpm: f * 60, anchored: true };
+    // the shape changed (the drums came in, a breakdown ended): take a new one where the clock is
+    clock.lowCorr = best.corr < 0.4 ? (clock.lowCorr || 0) + 1 : 0;
+    if (clock.lowCorr > 30) { clock.tpl[mode] = null; clock.lowCorr = 0; }
+    return { f: freq[best.c], phi, conf, tempoConf: conf, peak: best.corr, ratio: 0, bpm: freq[best.c] * 60, anchored: true };
   }
 
   function updateClock(k, t, raw, dt) {
@@ -404,6 +447,7 @@ export function createTracker(opts = {}) {
         }
       }
       if (raw.conf >= COAST_BELOW || raw.tempoConf >= 0.3) k.P += 0.1 * (P - k.P);
+      if (k.anchored) k.P = Math.min(k.Panchor * 1.03, Math.max(k.Panchor * 0.97, k.P));
       if (k.cs < LOCK_OFF && !k.anchored) k.offTime += dt;
       else k.offTime = 0;
       if (k.offTime > UNLOCK_AFTER) { k.locked = false; k.okTime = 0; k.lockedAt = null; }
@@ -485,22 +529,69 @@ export function createTracker(opts = {}) {
 
   // A tap: a beat falls at audio time t (already corrected for the tap's own latency). The clocks
   // jump to it, count on from there, and from now on the mic only refines the phase near it.
-  function anchor(t) {
+  function anchor(tap) {
+    const { t, f } = snapTap(tap);
     for (const m of MODES) {
       const k = clocks[m];
       if (!k.init) {
-        k.init = true; k.T = t; k.P = 60 / bpm; k.index = 0;
+        k.init = true; k.T = t; k.P = f ? 1 / f : 60 / bpm; k.index = 0;
       } else {
         k.index += Math.round((t - k.T) / k.P);
         k.T = t;
+        if (f) k.P = 1 / f; // the tempo read across the whole range, not only near the old guess
       }
       const now = consumed / sr;
       while (k.T + k.P <= now) { k.T += k.P; k.index++; }
-      k.anchored = true; k.locked = true; k.lockedAt = t;
+      k.anchored = true; k.locked = true; k.lockedAt = t; k.Panchor = k.P; k.lowCorr = 0;
       k.hist = []; k.badTime = 0; k.offTime = 0;
       k.tpl = { kick: null, pulse: null };
       k.cs = Math.max(k.cs, LOCK_ON);
     }
+  }
+
+  // A tap picks the pile, the mic picks the spot: move the tap to the strongest onset pile within
+  // 0.15 beat of it (a 16th note is 0.25 away, so this never hops to a neighbour), the nearer
+  // the better. Too early in the listening, or no pile near: the tap stands as it is.
+  function snapTap(t) {
+    if (frames < fps * 2) return { t, f: 0 };
+    let best = 0;
+    const k = clocks[prefer === 'kick' || prefer === 'pulse' ? prefer : 'auto'];
+    if (k.locked && k.init && !k.anchored) {
+      // the mic had already locked: keep its tempo
+      for (let c = 1; c < C; c++) if (Math.abs(freq[c] - 1 / k.P) < Math.abs(freq[best] - 1 / k.P)) best = c;
+    } else {
+      // not locked yet: read the tempo across the whole range
+      let bestScore = -1e9;
+      for (let c = 0; c < C; c++) {
+        const sc = combine(c, 'pulse') * Math.exp(-0.5 * (dev[c] / 0.05) ** 2);
+        if (sc > bestScore) { bestScore = sc; best = c; }
+      }
+    }
+    combine(best, 'pulse');
+    const f = freq[best];
+    let ph = t * f;
+    ph -= Math.floor(ph);
+    const x = ph * K;
+    const r = Math.round(K * 0.15);
+    let pick = null;
+    let pickScore = 0;
+    for (let d = -r; d <= r + 1; d++) {
+      const k = ((Math.floor(x) + d) % K + K) % K;
+      const v = comb[k];
+      if (v < 0.5 || v < comb[(k + K - 1) % K] || v < comb[(k + 1) % K]) continue;
+      let dist = k - x;
+      dist -= Math.round(dist / K) * K;
+      if (Math.abs(dist) > r) continue;
+      const score = v * (1 - Math.abs(dist) / (2 * r));
+      if (score > pickScore) { pickScore = score; pick = { k, dist }; }
+    }
+    if (!pick) return { t, f };
+    const a = comb[(pick.k + K - 1) % K];
+    const b = comb[pick.k];
+    const e = comb[(pick.k + 1) % K];
+    const den = a - 2 * b + e;
+    const off = den < 0 ? Math.max(-0.5, Math.min(0.5, (0.5 * (a - e)) / den)) : 0;
+    return { t: t + (pick.dist + off) / K / f, f };
   }
 
   // forget the tap: the mic decides the phase on its own again

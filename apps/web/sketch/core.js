@@ -1,5 +1,5 @@
 // Shared pieces: genre colors on one spectrum, the beat clock, curves and glow drawing.
-import { GENRES } from './data.js';
+import { GENRES, LIB } from './data.js';
 
 // ---------- color: OKLCH to sRGB, chroma pulled in until it fits the screen's gamut ----------
 function oklabToLinear(L, a, b) {
@@ -27,13 +27,46 @@ export function oklch(L, C, hue) {
 export const rgba = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 export const mix = (a, b, t) => [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * t));
 
+// One palette per hue: lines, dots and glow; tinted titles; pill fill on the dark map.
+const palette = (hue) => ({ rgb: oklch(0.77, 0.17, hue), soft: oklch(0.9, 0.07, hue), fill: oklch(0.3, 0.07, hue) });
+const GREY = { name: 'No genre', hue: 0, rgb: oklch(0.77, 0, 0), soft: oklch(0.9, 0, 0), fill: oklch(0.3, 0, 0) };
+
 export const GENRE = {};
-for (const g of GENRES) {
-  g.rgb = oklch(0.77, 0.17, g.hue); // lines, dots, glow
-  g.soft = oklch(0.9, 0.07, g.hue); // tinted titles
-  g.fill = oklch(0.3, 0.07, g.hue); // pill fill on the dark map
-  GENRE[g.id] = g;
+// Built again once the library has loaded, since live genres come from the server.
+export function paintGenres() {
+  for (const k of Object.keys(GENRE)) delete GENRE[k];
+  for (const g of GENRES) GENRE[g.id] = Object.assign(g, palette(g.hue));
 }
+paintGenres();
+
+// Map v2's reggaeton is a river from old school to new school, its color shifting with the
+// song's era along the way.
+const lerp = (x, xs, ys) => {
+  if (x <= xs[0]) return ys[0];
+  for (let i = 1; i < xs.length; i++) {
+    if (x <= xs[i]) return ys[i - 1] + ((ys[i] - ys[i - 1]) * (x - xs[i - 1])) / (xs[i] - xs[i - 1]);
+  }
+  return ys[ys.length - 1];
+};
+export function riverAt(b, era) {
+  const tl = b.timeline;
+  return era && tl && tl.year && tl.year.length ? lerp(era, tl.year, tl.t) : 0.5;
+}
+export function riverHue(b, t) {
+  const old = b.old_hue < b.new_hue ? b.old_hue + 360 : b.old_hue;
+  return (old + (b.new_hue - old) * t) % 360;
+}
+const tints = new Map();
+// A song's colors: its genre's, or on the river, the river's at the song's era.
+export function tint(s) {
+  const g = (s && GENRE[s.genre]) || GREY;
+  const b = LIB.map && LIB.map.bubbles && LIB.map.bubbles[s && s.genre];
+  if (!b || b.kind !== 'river' || b.old_hue == null) return g;
+  const hue = Math.round(riverHue(b, riverAt(b, s.era)));
+  if (!tints.has(hue)) tints.set(hue, { ...palette(hue), name: g.name, hue, id: g.id });
+  return tints.get(hue);
+}
+export const genreOf = (id) => GENRE[id] || GREY;
 
 // ---------- the beat clock: fixed tempo in the sketch, tap to line it up with real music ----------
 export const beat = {

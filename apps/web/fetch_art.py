@@ -4,11 +4,12 @@ Source: Deezer's public search API, which needs no account or key and serves the
 album artwork as Spotify. Only a song title and artist name are sent per song. Images are saved on
 this Mac (data/ is never committed) and served to the iPad by serve.py under /art/.
 
-    python3 apps/web/fetch_art.py          # fetch what is missing
-    python3 apps/web/fetch_art.py --force  # fetch everything again
+    python3 apps/web/fetch_art.py            # the real library, from the server on port 8421
+    python3 apps/web/fetch_art.py --sample   # the sketch's sample songs in data.js
+    python3 apps/web/fetch_art.py --force    # fetch everything again
 
-Reads the song list from apps/web/sketch/data.js for now; once the library server serves the real
-library, this reads from there instead. Standard library only.
+Covers are keyed by song id: the library's ids (e.g. "me-rehuso--danny-ocean") and the sample's
+("merehuso") never collide, so both live in one index. Standard library only.
 """
 
 import json
@@ -36,6 +37,16 @@ def slug(s):
     return fold(s).replace(" ", "-") or "x"
 
 
+LIBRARY = "http://localhost:8421/api/library"
+
+
+def library_songs():
+    """id, title, artists from the library server."""
+    with urllib.request.urlopen(urllib.request.Request(LIBRARY, headers=UA), timeout=15) as r:
+        for s in json.load(r)["songs"]:
+            yield s["id"], s["title"], ", ".join(s.get("artists") or [])
+
+
 def songs():
     """id, title, artist from the ROWS table in data.js."""
     row = re.compile(r"\[\s*'([^']+)',\s*'((?:[^'\\]|\\.)*)',\s*'((?:[^'\\]|\\.)*)',")
@@ -58,12 +69,16 @@ ALIASES = {"jhay cortez": "jhayco"}  # artists who changed name on the stores
 
 
 def best_match(title, artists, results):
-    """First result whose title starts like ours and whose artist is one of ours."""
+    """First result whose title starts like ours and whose artist is one of ours. With no artist
+    known, only an exact title match counts."""
     t = fold(title)
-    names = [fold(a) for a in artists] + [ALIASES[fold(a)] for a in artists if fold(a) in ALIASES]
+    names = [fold(a) for a in artists if a] + [ALIASES[fold(a)] for a in artists if fold(a) in ALIASES]
     for r in results:
         rt, ra = fold(r["title"]), fold(r["artist"]["name"])
-        if (rt.startswith(t) or t.startswith(rt)) and any(a in ra or ra in a for a in names):
+        if not names:
+            if rt == t:
+                return r
+        elif (rt.startswith(t) or t.startswith(rt)) and any(a in ra or ra in a for a in names):
             return r
     return None
 
@@ -83,12 +98,12 @@ def find(title, artist):
     return None
 
 
-def main(force=False):
+def main(force=False, sample=False):
     OUT.mkdir(parents=True, exist_ok=True)
     index_path = OUT / "index.json"
     index = json.loads(index_path.read_text()) if index_path.exists() and not force else {"songs": {}}
     found = missing = 0
-    for sid, title, artist in songs():
+    for sid, title, artist in (songs() if sample else library_songs()):
         if sid in index["songs"] and not force:
             found += 1
             continue
@@ -117,6 +132,8 @@ def main(force=False):
             entry["artistPic"] = ap.name
         index["songs"][sid] = entry
         found += 1
+        if found % 25 == 0:
+            index_path.write_text(json.dumps(index, indent=1, ensure_ascii=False))
         print(f"  {title}: {entry['album']}")
     index.update(source="Deezer public API", fetched=time.strftime("%Y-%m-%d"))
     index_path.write_text(json.dumps(index, indent=1, ensure_ascii=False))
@@ -124,4 +141,4 @@ def main(force=False):
 
 
 if __name__ == "__main__":
-    main(force="--force" in sys.argv)
+    main(force="--force" in sys.argv, sample="--sample" in sys.argv)

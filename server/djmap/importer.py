@@ -17,6 +17,7 @@ from pathlib import Path
 from . import names as names_mod
 from . import positions as positions_mod
 from . import scan
+from . import staging
 from .paths import nfc
 from .rekordbox import RbLibrary
 from .relink import MoveLog, Resolver
@@ -52,6 +53,7 @@ class Report:
     plays_added: int = 0
     corrections_applied: int = 0
     positions: dict = field(default_factory=dict)
+    inbox: dict = field(default_factory=dict)
 
     def as_dict(self) -> dict:
         d = self.__dict__.copy()
@@ -105,8 +107,12 @@ def import_files(conn: sqlite3.Connection, roots: list[Path], report: Report) ->
 # --- names file -----------------------------------------------------------------------------
 
 
-def import_names(conn: sqlite3.Connection, names_path: Path, report: Report) -> None:
+def import_names(conn: sqlite3.Connection, names_path: Path, report: Report, inbox_dir: Path | None = None,
+                 inbox: staging.InboxReport | None = None) -> None:
     nf = names_mod.load(names_path)
+    if inbox_dir is not None:
+        inbox = inbox if inbox is not None else staging.InboxReport()
+        nf = staging.overlay_names(nf, inbox_dir, inbox)
     stamp = now()
     if nf is None:
         # No names file yet: show each file under its own name, repaired, with no songs.
@@ -118,12 +124,14 @@ def import_names(conn: sqlite3.Connection, names_path: Path, report: Report) -> 
     conn.execute("UPDATE song SET in_names_file=0")
     for sid, s in nf.songs.items():
         conn.execute(
-            "INSERT INTO song (id, title, artists, style, style_confidence, year, year_confidence, in_names_file, updated_at) "
-            "VALUES (?,?,?,?,?,?,?,1,?) ON CONFLICT(id) DO UPDATE SET title=excluded.title, artists=excluded.artists, "
-            "style=excluded.style, style_confidence=excluded.style_confidence, year=excluded.year, "
+            "INSERT INTO song (id, title, artists, style, style_source, style_confidence, year, year_confidence, "
+            "in_names_file, updated_at) VALUES (?,?,?,?,?,?,?,?,1,?) ON CONFLICT(id) DO UPDATE SET title=excluded.title, "
+            "artists=excluded.artists, style=excluded.style, style_source=excluded.style_source, "
+            "style_confidence=excluded.style_confidence, year=excluded.year, "
             "year_confidence=excluded.year_confidence, in_names_file=1, updated_at=excluded.updated_at",
             (sid, s["title"], json.dumps(s.get("artists") or [], ensure_ascii=False), s.get("style_guess"),
-             s.get("style_confidence"), s.get("year_guess"), s.get("year_confidence"), stamp),
+             "names" if s.get("style_guess") else None, s.get("style_confidence"), s.get("year_guess"),
+             s.get("year_confidence"), stamp),
         )
         conn.execute("DELETE FROM song_alias WHERE song_id=?", (sid,))
         conn.executemany("INSERT OR IGNORE INTO song_alias (song_id, alias) VALUES (?,?)",
@@ -201,10 +209,10 @@ def import_rekordbox(conn: sqlite3.Connection, lib: RbLibrary, move_log: MoveLog
         conn.execute(
             "INSERT INTO rekordbox_track (rb_id, title, artist, album, genre, bpm, musical_key, duration_s, rating, "
             "play_count, date_added, comment, rb_path, resolved_path, match_method, version_id, is_library, source, "
-            "imported_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "imported_at, analysis_path) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (t.rb_id, t.title, t.artist, t.album, t.genre, t.bpm, t.musical_key, t.duration_s, t.rating,
              t.play_count, t.date_added, t.comment, t.path, m_path, method, vid, 0 if own_sound else 1,
-             lib.source, stamp),
+             lib.source, stamp, t.analysis_path),
         )
         if vid is not None:
             conn.execute("UPDATE version SET in_rekordbox=1 WHERE id=?", (vid,))
@@ -311,11 +319,12 @@ def apply_corrections(conn: sqlite3.Connection) -> int:
             conn.execute("DELETE FROM song WHERE id=?", (sid,))
     for sid, v in created.items():
         conn.execute(
-            "INSERT INTO song (id, title, artists, style, year, in_names_file, origin, updated_at) "
-            "VALUES (?,?,?,?,?,0,'correction',?) ON CONFLICT(id) DO UPDATE SET title=excluded.title, "
-            "artists=excluded.artists, style=excluded.style, year=excluded.year, origin='correction'",
+            "INSERT INTO song (id, title, artists, style, style_source, year, in_names_file, origin, updated_at) "
+            "VALUES (?,?,?,?,?,?,0,'correction',?) ON CONFLICT(id) DO UPDATE SET title=excluded.title, "
+            "artists=excluded.artists, style=excluded.style, style_source=excluded.style_source, "
+            "year=excluded.year WHERE song.origin='correction'",
             (sid, v["title"], json.dumps(v.get("artists") or [], ensure_ascii=False), v.get("style"),
-             v.get("year"), now()),
+             "correction" if v.get("style") else None, v.get("year"), now()),
         )
         n += 1
 
@@ -361,6 +370,8 @@ def apply_corrections(conn: sqlite3.Connection) -> int:
             if field_ in SONG_FIELDS:
                 v = json.dumps(value, ensure_ascii=False) if field_ == "artists" else value
                 conn.execute(f"UPDATE song SET {field_}=? WHERE id=?", (v, sid))
+                if field_ == "style":
+                    conn.execute("UPDATE song SET style_source='correction' WHERE id=?", (sid,))
                 n += 1
             elif field_ == "aliases":
                 conn.execute("DELETE FROM song_alias WHERE song_id=?", (sid,))
@@ -398,13 +409,13 @@ def build_search_text(conn: sqlite3.Connection) -> None:
                      (" || ".join(fold_all(p) for p in parts if p), v["id"]))
 
 
-def rebuild(conn: sqlite3.Connection, names_path: Path) -> Report:
+def rebuild(conn: sqlite3.Connection, names_path: Path, inbox_dir: Path | None = None) -> Report:
     """Re-read the names file and re-apply every correction, without scanning files or Rekordbox.
 
     Run after a correction is added or undone, so the fix shows at once."""
     report = Report()
     with conn:
-        import_names(conn, names_path, report)
+        import_names(conn, names_path, report, inbox_dir)
         derive(conn)
         report.corrections_applied = apply_corrections(conn)
         build_search_text(conn)
@@ -415,18 +426,24 @@ def rebuild(conn: sqlite3.Connection, names_path: Path) -> Report:
 
 
 def run(conn: sqlite3.Connection, *, roots: list[Path], names_path: Path, move_log_path: Path,
-        rekordbox: RbLibrary | None, positions_path: Path | None = None) -> Report:
+        rekordbox: RbLibrary | None, positions_path: Path | None = None, inbox_dir: Path | None = None) -> Report:
+    """inbox_dir: fold in the inbox's new songs (staging.py). A plain `djmap import` passes data/inbox."""
     report = Report()
     started = now()
+    inbox = staging.InboxReport()
     with conn:
         scanned = import_files(conn, roots, report)
-        import_names(conn, names_path, report)
+        import_names(conn, names_path, report, inbox_dir, inbox)
         if rekordbox is not None:
             import_rekordbox(conn, rekordbox, MoveLog.load(move_log_path), scanned, report)
         derive(conn)
         report.corrections_applied = apply_corrections(conn)
         if positions_path is not None:
-            report.positions = positions_mod.load(conn, positions_path).__dict__
+            raw = positions_mod.read(positions_path)
+            if inbox_dir is not None:
+                raw = staging.overlay_positions(raw, inbox_dir, inbox)
+            report.positions = positions_mod.load(conn, positions_path, raw).__dict__
+        report.inbox = inbox.__dict__
         build_search_text(conn)
         conn.execute("INSERT INTO import_run (started_at, finished_at, what, summary) VALUES (?,?,?,?)",
                      (started, now(), "full", json.dumps(report.as_dict(), ensure_ascii=False, default=str)))

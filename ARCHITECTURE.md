@@ -66,9 +66,27 @@ runs on the tablet except the page.
 ## Artwork
 
 `apps/web/fetch_art.py` fetches each song's album cover and artist photo from Deezer's public API
-(no account) into `data/art/`; `apps/web/serve.py` serves them at `/art/`. Only the title and
-artist name leave the Mac. Once the library server serves the real library, fetching moves behind
-it and fills the `art` table. `docs/research/artwork-2026-12-02.md`.
+(no account) into `data/art/`, keyed by the library's song ids, reading the song list from
+`/api/library`; `apps/web/serve.py` serves them at `/art/`, and the placement model's
+`data/layout/neighbours.json` at `/layout/neighbours.json` (read only). Only the title and artist
+name leave the Mac. Later, fetching can move behind the library server and fill the `art` table.
+`docs/research/artwork-2026-12-02.md`.
+
+## The sketch and the library server
+
+The page (port 8420) reads and writes the server (port 8421, same host) through `data.js`:
+`/api/library` at load, `/api/songs/{id}` for a song's files, `/api/search`, `PUT
+/api/placements/{id}` on a drag (positions 0 to 1; the map draws them in a 1600 by 1200 world),
+`POST` and `DELETE /api/links` for his one-way lines, `GET` and `POST /api/plays` for the play log.
+With the server down it uses the sample in `data.js` and says so on the map.
+
+Map v2 (2026-12-03): `/api/library` also carries `map` (genres in wheel order with name, hue and
+`english_only`; `english_cutoff`; `wheel`; `bubbles`, reggaeton's being a river with its timeline),
+and each song its `english` share, `between` genre and `era`. The page takes its genre list and
+colors from it; with no `map` it falls back to the old style names. The English switch is kept in
+the browser (`djmap.sketch.english`), not on the Mac. `/layout/neighbours.json` serves
+`neighbours-v2.json` when it exists. `?api=http://host:port/api` points the page at another server
+for testing.
 
 A mashup is a `version` with two rows in `version_song`, so it shows up as a ready-made link
 between its two songs without a `link` row.

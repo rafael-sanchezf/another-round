@@ -47,12 +47,14 @@ def lib(tmp_path: Path):
     L.xml = FIXTURES / "rekordbox.xml"
 
     L.positions = tmp_path / "layout" / "positions.json"
+    L.inbox = tmp_path / "inbox"  # the inbox step's staging, empty unless a test writes it
+    L.drafts = tmp_path / "recipes" / "drafts.json"
 
-    def run(xml: bool = True):
+    def run(xml: bool = True, inbox: bool = True):
         conn = connect(db_path)
         rb = rekordbox.read_xml(L.xml) if xml else None
         rep = importer.run(conn, roots=[root], names_path=names_path, move_log_path=move_log, rekordbox=rb,
-                           positions_path=L.positions)
+                           positions_path=L.positions, inbox_dir=L.inbox if inbox else None)
         return conn, rep
 
     L.run = run

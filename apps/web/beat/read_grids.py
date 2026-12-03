@@ -3,7 +3,7 @@
 The copies live in data/beat/anlz (copied from ~/Library/Pioneer/rekordbox/share/PIONEER/USBANLZ
 while Rekordbox was closed). Never point this at the Pioneer folder itself.
 
-    uv run --python 3.12 --with pyrekordbox python apps/web/beat/read_grids.py
+    uv run --python 3.13 --with pyrekordbox python apps/web/beat/read_grids.py
 """
 import glob
 import json

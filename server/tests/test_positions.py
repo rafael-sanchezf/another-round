@@ -31,10 +31,19 @@ def test_layout_positions_load_and_never_overwrite_his(lib):
     assert placement(conn, "tusa--karol-g") == (0.9, 0.9, 0, "rafa")
     assert placement(conn, "me-rehuso--danny-ocean") == (0.2, 0.3, 0, "layout")
 
-    # the next layout refreshes its own rows, a map keyed by song id is accepted too
-    write(lib, {"me-rehuso--danny-ocean": {"x": 0.25, "y": 0.35, "pinned": True, "source": "layout"}})
-    conn, _ = lib.run()
-    assert placement(conn, "me-rehuso--danny-ocean") == (0.25, 0.35, 1, "layout")
+    # the next layout (its real shape) replaces its own rows; his stay
+    write(lib, {"model": "map-layout/1", "wheel": {"x": 0.5, "y": 0.5}, "bubbles": {"reggaeton": {"x": 0.6}},
+                "songs": {"yonaguni--bad-bunny": {"x": 0.25, "y": 0.35, "pinned": True, "source": "map-layout/1",
+                                                  "genre": "reggaeton", "between": None},
+                          "tusa--karol-g": {"x": 0.2, "y": 0.2, "pinned": False, "source": "map-layout/1",
+                                            "genre": "reggaeton"}},
+                "warnings": []})
+    conn, rep = lib.run()
+    assert rep.positions["model"] == "map-layout/1" and rep.positions["written"] == 1
+    assert placement(conn, "yonaguni--bad-bunny") == (0.25, 0.35, 1, "map-layout/1")
+    assert conn.execute("SELECT grp FROM placement WHERE song_id='yonaguni--bad-bunny'").fetchone()[0] == "reggaeton"
+    assert placement(conn, "me-rehuso--danny-ocean") is None  # the new layout left it out
+    assert placement(conn, "wheel") is None
     assert placement(conn, "tusa--karol-g") == (0.9, 0.9, 0, "rafa")
 
 
@@ -45,7 +54,7 @@ def test_library_reports_placement_source(lib):
 
     from djmap.api import create_app
 
-    songs = TestClient(create_app(lib.db_path)).get("/api/library").json()["songs"]
+    songs = TestClient(create_app(lib.db_path, lib.names_path, inbox_dir=lib.inbox, drafts_path=lib.drafts)).get("/api/library").json()["songs"]
     me = next(s for s in songs if s["id"] == "me-rehuso--danny-ocean")
     assert me["placement"] == {"x": 0.2, "y": 0.3, "group": None, "pinned": True, "source": "layout"}
 

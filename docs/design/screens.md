@@ -50,6 +50,47 @@ idea." A sketch, not a spec: sizes, colors and wording are open.
   top right, split by a wavy seam (default), a straight diagonal, or a soft fade; the switch sits in
   the focus view while he compares. Used on mashup lanes, in the focus view and on the song page.
 
+## Fifth pass (Rafa, 2026-12-02 night)
+
+- **Double tap plays.** The "It's playing" button is gone; a double tap on a song (a lane, the
+  focused song, or a song in the cloud) says it is playing now. A single tap opens or closes focus.
+- **Lanes show no steps.** Title, artist and BPM only; how to mix in appears in the focus view.
+- **Cloud view**, switched with Lanes at the bottom right. Many songs float on both sides of the
+  playing song's line (below it on a phone), cover and title only, nearest the line fitting best.
+  Solid: his lines and mashups. Dashed ring: a guess. Songs played tonight are dimmed. Tap to
+  shortlist (numbered, with a thin thread to the line); "Compare" turns the shortlist into lanes,
+  with "Shortlist of 3 · Show all" to go back to every option.
+- **Focus view order** (Rafa, same night): "Mashups and versions" first, then "How to mix in"
+  with its suggestions. "Or instead" is gone; picking a different song is what the lanes and the
+  cloud do. How to mix in moves back to the top once the steps are trusted.
+- **Honesty about placeholders.** Steps Claude wrote carry a "sample steps" tag; songs with no line
+  yet say "No line between these two yet". See `ROADMAP.md`, "Where the next songs come from".
+
+## Map v2 in the sketch (Rafa picked map v2, 2026-12-03)
+
+- **His genres, from the server**, in wheel order with their names ("EDM/House", "Gringada",
+  "Merengueton") and colors. Reggaeton is a river around the wheel from old school (bottom, 2002)
+  to new school (top, 2024), its color shifting along the way; each end is labelled with its era.
+  The other genres are the server's bubbles, fixed: dragging a song no longer reshapes them.
+- **English switch**, bottom left on the iPad (across from the song card), bottom right on a phone.
+  Off by default and remembered on the device. Off hides songs at least half English, the
+  Gringada bubble and lines touching hidden songs; the count says how many are hidden. Hidden
+  songs keep their spots, so turning it on moves nothing.
+- **Search still finds English songs**, tagged "English, hidden" on the map; choosing one shows it
+  and its lines while it is selected. Play mode's lanes show any song. The Cloud leaves out English
+  guesses but keeps his own lines and mashups, so it never drops a song the lanes show.
+- **Names like a road map** (Rafa, 2026-12-03: "it doesn't show every single name… a limited
+  number of handpicked ones… plus a couple logos"). At any zoom, a few songs get their title, some
+  more their cover, and the rest are small dots in their genre's color. On the iPad's whole map: at
+  most 16 titles and 29 covers, about 315 dots; a phone about a third of that; zoomed in, up to two
+  and a half times as many, as room allows. Who gets a name: the selected song first, then the
+  songs it goes into, then how much a song matters to him (his lines, plays, files, mashups). No
+  name ever overlaps another, the song card, or a genre name. Names keep one size on screen at any
+  zoom, and what showed keeps a head start so names do not flicker while he pans. Songs with no
+  cover get a dot, never a blank disk. Proposed, waiting on his reaction.
+- **Song card:** a song between two genres names both ("Reggaeton / Pop"); with no release year,
+  the era the model placed it in, marked "around 2022".
+
 ## Play mode, revised: the branch view (Rafa, 2026-12-02 evening, replaced the same night)
 
 Chosen from three layouts drawn in chat. Replaces the three columns below.

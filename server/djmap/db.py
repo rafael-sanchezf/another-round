@@ -4,7 +4,8 @@ Ownership of rows, which every importer respects:
 
 - Read from files and Rekordbox, rewritten by every import: version (file fields), version_song,
   rekordbox_track, cue, playlist, playlist_track, song (fields from the names file).
-- His, never written by an import: link, recipe, correction, and placement rows with source 'rafa'.
+- His, never written by an import: link, recipe, link_feedback, dj_set, set_step, correction, and
+  placement rows with source 'rafa'.
   Placement rows from the layout step (data/layout/positions.json) are refreshed by each import.
 - Appended, never rewritten: play (each row keyed by source_ref, so a re-import adds nothing twice).
 - Stable ids for what comes later (prepared sets): a version row is never deleted (a file that goes
@@ -25,7 +26,8 @@ CREATE TABLE IF NOT EXISTS song (
     id               TEXT PRIMARY KEY,          -- slug, e.g. me-rehuso--danny-ocean
     title            TEXT NOT NULL,
     artists          TEXT NOT NULL DEFAULT '[]', -- JSON list
-    style            TEXT,
+    style            TEXT,                      -- the names file's guess, or his correction
+    style_source     TEXT,                      -- names, or correction (his: beats the map's genre)
     style_confidence TEXT,
     year             INTEGER,
     year_confidence  TEXT,
@@ -93,15 +95,73 @@ CREATE TABLE IF NOT EXISTS link (
     UNIQUE (from_song_id, to_song_id)
 );
 
+-- His: how he mixes one link, one recipe per link. Never written by an import.
 CREATE TABLE IF NOT EXISTS recipe (
     id          INTEGER PRIMARY KEY,
     link_id     INTEGER NOT NULL REFERENCES link(id) ON DELETE CASCADE,
-    out_marker  TEXT,
-    in_marker   TEXT,
-    steps       TEXT NOT NULL DEFAULT '[]',     -- JSON list of strings
+    out_marker  TEXT,                           -- JSON {label, time_s, cue}: where he leaves the first song
+    in_marker   TEXT,                           -- JSON {label, time_s, cue}: where he brings the next one in
+    steps       TEXT NOT NULL DEFAULT '[]',     -- JSON list of strings, in order, in controller words
     note        TEXT,
-    source_url  TEXT,
+    source_url  TEXT,                           -- the clip it came from
+    status      TEXT NOT NULL DEFAULT 'accepted', -- draft or accepted; only accepted go to Rekordbox
+    out_version_id INTEGER REFERENCES version(id) ON DELETE SET NULL,  -- the file the out marker is on
+    in_version_id  INTEGER REFERENCES version(id) ON DELETE SET NULL,  -- the file the in marker is on
+    created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at  TEXT
+);
+
+-- His: after he tries a link, did it work. Never written by an import.
+CREATE TABLE IF NOT EXISTS link_feedback (
+    id          INTEGER PRIMARY KEY,
+    link_id     INTEGER NOT NULL REFERENCES link(id) ON DELETE CASCADE,
+    worked      INTEGER NOT NULL,               -- 1 worked, 0 rough
+    played_at   TEXT NOT NULL,                  -- ISO time, local, no zone
+    source_ref  TEXT UNIQUE,                    -- feedback:<client id>, so a resend counts once
     created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- His: prepared sets. ("set" is an SQL keyword, hence dj_set.) Never written by an import.
+CREATE TABLE IF NOT EXISTS dj_set (
+    id         INTEGER PRIMARY KEY,
+    name       TEXT NOT NULL,
+    purpose    TEXT,                            -- e.g. warm-up, peak, birthday at Juan's
+    note       TEXT,
+    origin     TEXT NOT NULL DEFAULT 'his',     -- his, or play-log (saved from a night's plays)
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- One step of a set: a file (or a song with no file chosen yet), the link into it, a note.
+-- Positions are kept 0..n-1 by the code; there is no unique rule, so reordering is one update.
+CREATE TABLE IF NOT EXISTS set_step (
+    id         INTEGER PRIMARY KEY,
+    set_id     INTEGER NOT NULL REFERENCES dj_set(id) ON DELETE CASCADE,
+    position   INTEGER NOT NULL,
+    version_id INTEGER REFERENCES version(id) ON DELETE SET NULL,
+    song_id    TEXT,
+    link_id    INTEGER REFERENCES link(id) ON DELETE SET NULL,
+    note       TEXT
+);
+
+-- What the map layout says about each song, from the same file as the layout's placements
+-- (data/layout/positions-v2.json): its genre bubble, the second genre it leans toward, how English
+-- it is (0 to 1) and its era. Replaced on every load, whatever he did to the placement row.
+CREATE TABLE IF NOT EXISTS song_map (
+    song_id      TEXT PRIMARY KEY,
+    genre        TEXT,
+    second_genre TEXT,        -- "between" in the file; BETWEEN is an SQL keyword
+    english      REAL,
+    era          REAL,        -- a year, sometimes a half year when it was blended
+    era_from     TEXT,
+    model        TEXT
+);
+
+-- The layout file's map-wide parts (model, genres, wheel, eras, bubbles) as one JSON row, kept
+-- from the same load as song_map so the two always agree.
+CREATE TABLE IF NOT EXISTS layout_meta (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
 );
 
 -- Where a song sits on the map. Rows with source 'rafa' are his and are never written by an
@@ -171,6 +231,7 @@ CREATE TABLE IF NOT EXISTS rekordbox_track (
     rb_path       TEXT NOT NULL,                -- where Rekordbox thinks the file is
     resolved_path TEXT,                         -- where it is now, or null
     match_method  TEXT,                         -- exists move-log file-name ambiguous none
+    analysis_path TEXT,                         -- Rekordbox's ANLZ file for it, as master.db stores it
     version_id    INTEGER REFERENCES version(id) ON DELETE SET NULL,
     is_library    INTEGER NOT NULL DEFAULT 1,   -- 0 for Rekordbox's own sampler and demo sounds
     source        TEXT NOT NULL,                -- masterdb, xml
@@ -215,6 +276,9 @@ CREATE TABLE IF NOT EXISTS import_run (
 
 CREATE INDEX IF NOT EXISTS version_song_song ON version_song(song_id);
 CREATE INDEX IF NOT EXISTS correction_target ON correction(target, target_key);
+CREATE UNIQUE INDEX IF NOT EXISTS recipe_one_per_link ON recipe(link_id);
+CREATE INDEX IF NOT EXISTS link_feedback_link ON link_feedback(link_id);
+CREATE INDEX IF NOT EXISTS set_step_set ON set_step(set_id, position);
 CREATE INDEX IF NOT EXISTS play_version ON play(version_id);
 CREATE INDEX IF NOT EXISTS rekordbox_track_version ON rekordbox_track(version_id);
 """
@@ -235,8 +299,12 @@ def _migrate(conn: sqlite3.Connection) -> None:
     """Bring a database made by an earlier version of this code up to the schema above."""
     added = {
         "placement": [("pinned", "INTEGER NOT NULL DEFAULT 0"), ("source", "TEXT NOT NULL DEFAULT 'rafa'")],
-        "song": [("origin", "TEXT NOT NULL DEFAULT 'names'"), ("merged_into", "TEXT")],
+        "song": [("origin", "TEXT NOT NULL DEFAULT 'names'"), ("merged_into", "TEXT"), ("style_source", "TEXT")],
         "play": [("song_id", "TEXT"), ("from_song_id", "TEXT")],
+        "rekordbox_track": [("analysis_path", "TEXT")],
+        "recipe": [("updated_at", "TEXT"), ("status", "TEXT NOT NULL DEFAULT 'accepted'"),
+                   ("out_version_id", "INTEGER REFERENCES version(id) ON DELETE SET NULL"),
+                   ("in_version_id", "INTEGER REFERENCES version(id) ON DELETE SET NULL")],
     }
     with conn:
         for table, cols in added.items():

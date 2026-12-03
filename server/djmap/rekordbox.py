@@ -34,6 +34,7 @@ class RbTrack:
     date_added: str | None = None
     last_played: str | None = None
     comment: str | None = None
+    analysis_path: str | None = None
 
 
 @dataclass
@@ -128,6 +129,7 @@ def read_masterdb(copy_path: str | Path, unlock: bool = True) -> RbLibrary:
                     play_count=c.DJPlayCount,
                     date_added=c.StockDate,
                     comment=c.Commnt or None,
+                    analysis_path=c.AnalysisDataPath or None,
                 )
             )
         for q in db.get_cue().all():

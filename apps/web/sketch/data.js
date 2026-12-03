@@ -1,10 +1,13 @@
-// Sketch data, 2026-12-02. Song titles and mashup pairs come from Rafa's own file names in
+// The library the screens draw from. Live: Rafa's real library from the server on the Mac (port
+// 8421). Fallback, when the server is down: the sample below, labelled as such on screen.
+//
+// Sample data, 2026-12-02. Song titles and mashup pairs come from Rafa's own file names in
 // ~/Music/DJ. Genres and the BPMs not printed in a file name are Claude's guesses until the
 // Rekordbox export is read. Merengue and salsa songs are samples: none are in his library yet.
 
-// The spectrum: genres sit on one hue wheel, cool to warm (OKLCH hue, degrees).
-// "Open format" is Claude's addition for his English and EDM crossovers; his to rename or drop.
-export const GENRES = [
+// The spectrum: genres sit on one hue wheel, cool to warm (OKLCH hue, degrees). Live, the list
+// comes from the server (map v2, Rafa's genres, 2026-12-03); these are the sample's own.
+const SAMPLE_GENRES = [
   { id: 'open', name: 'Open format', hue: 200 },
   { id: 'trap', name: 'Trap', hue: 255 },
   { id: 'new', name: 'New school', hue: 295 },
@@ -13,6 +16,7 @@ export const GENRES = [
   { id: 'salsa', name: 'Salsa', hue: 58 },
   { id: 'merengue', name: 'Merengue', hue: 100 },
 ];
+export const GENRES = [...SAMPLE_GENRES];
 
 // id, title, artist, genre, bpm, release year, owned
 // Artists are separated by ", " so shared artists can be matched. Years are from memory and are
@@ -61,7 +65,7 @@ const ROWS = [
   ['laduena', 'La Dueña Del Swing', 'Los Hermanos Rosario', 'merengue', 140, 1996, false],
 ];
 
-export const SONGS = ROWS.map(([id, title, artist, genre, bpm, year, owned = true]) => ({
+const SAMPLE_SONGS = ROWS.map(([id, title, artist, genre, bpm, year, owned = true]) => ({
   id, title, artist, genre, bpm, year, owned,
   artists: artist.split(/,\s*/).map((a) => a.toLowerCase()),
 }));
@@ -71,7 +75,7 @@ export const fold = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCas
 
 // A mashup is a file he owns that joins two songs: a ready-made line.
 // A recipe is a line he drew, with steps. Recipe steps here are placeholders for phase 2.
-export const LINKS = [
+const SAMPLE_LINKS = [
   { a: 'merehuso', b: 'dejala', kind: 'recipe', steps: ['Loop the last 4 beats at the out marker', 'Start deck 2 from pad 1', 'Cut the bass, swap on the chorus'] },
   { a: 'merehuso', b: 'yonaguni', kind: 'mashup', by: 'Luigi Beltrán', note: '105 → 98' },
   { a: 'merehuso', b: 'givemeeverything', kind: 'mashup', by: 'Luigi Beltrán', note: '105 → 129' },
@@ -115,12 +119,150 @@ const EXTRA = {
   n911: [['Remix', '911 House Remix', 'Facundo Majdalani']],
 };
 
-const byId = Object.fromEntries(SONGS.map((s) => [s.id, s]));
+// ---------- the library in use: live or sample ----------
+export const SONGS = [];
+export const LINKS = [];
+export const LIB = {
+  mode: 'sample', // 'live' once the server answers
+  api: `${location.protocol}//${location.hostname}:8421/api`,
+  neighbours: {}, // the placement model's nearest songs, by song id
+  map: null, // map v2 from the server: genres, bubbles, the reggaeton river, the English cutoff
+};
+// Testing against another server: ?api=http://host:port/api
+try {
+  const q = new URLSearchParams(location.search).get('api');
+  if (q) LIB.api = q;
+} catch { /* fine */ }
+// The map draws in this world; the server keeps positions from 0 to 1. Map v2 is laid out on a
+// square (its genres sit around a circle), so the world is square then.
+export const WORLD = { w: 1600, h: 1200 };
+
+// English songs are hidden on the map and in the Cloud unless he turns them on (Rafa, 2026-12-03).
+// Remembered on this device. They keep their spots, so turning English on moves nothing.
+const ENGLISH_KEY = 'djmap.sketch.english';
+export const PREFS = { english: false };
+try { PREFS.english = localStorage.getItem(ENGLISH_KEY) === '1'; } catch { /* off */ }
+export function setEnglish(on) {
+  PREFS.english = on;
+  try { localStorage.setItem(ENGLISH_KEY, on ? '1' : '0'); } catch { /* this visit only */ }
+}
+export const isEnglish = (s) => !!(LIB.map && s && (s.english || 0) >= LIB.map.english_cutoff);
+export const hiddenOnMap = (s) => !PREFS.english && isEnglish(s);
+
+const byId = {};
+const versionCache = {};
 export const song = (id) => byId[id];
 
+// The server's style names to the color wheel's genres.
+const STYLE = {
+  'open format': 'open', 'new school': 'new', 'old school': 'old',
+  reggaeton: 'reggaeton', trap: 'trap', salsa: 'salsa', merengue: 'merengue',
+};
+
+function index() {
+  for (const k of Object.keys(byId)) delete byId[k];
+  for (const s of SONGS) byId[s.id] = s;
+}
+
+async function api(path, opts = {}, ms = 5000) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(`${LIB.api}${path}`, {
+      ...opts, signal: ctl.signal, headers: opts.body ? { 'Content-Type': 'application/json' } : {},
+    });
+    if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
+    return r.status === 204 ? null : r.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function fromApi(s, ids) {
+  const artists = s.artists || [];
+  // Map v2: style is already one of the server's genre ids. Before it: the old style names.
+  const genre = ids ? (ids.has(s.style) ? s.style : null) : STYLE[s.style] || 'open';
+  return {
+    id: s.id, title: s.title, artist: artists.join(', ') || 'Unknown artist',
+    artists: artists.map((a) => a.toLowerCase()), genre,
+    between: ids && ids.has(s.between) ? s.between : null,
+    english: s.english ?? null, era: s.era ? Math.round(s.era) : null,
+    bpm: s.bpm ? Math.round(s.bpm) : null, year: s.year || null, owned: true,
+    versionCount: s.version_count || 0, plays: s.plays || 0, lastPlayed: s.last_played ? Date.parse(s.last_played) : null,
+    placement: s.placement || null,
+  };
+}
+// His lines are one way: "from goes well into to".
+const lineFromApi = (l) => ({ id: l.id, a: l.from_song_id, b: l.to_song_id, kind: 'line', note: l.note || '', steps: [] });
+
+export async function loadLibrary() {
+  try {
+    const d = await api('/library', {}, 3500);
+    const m = d.map && Array.isArray(d.map.genres) && d.map.genres.length ? d.map : null;
+    if (m) {
+      LIB.map = { english_cutoff: 0.5, bubbles: {}, ...m };
+      GENRES.length = 0;
+      GENRES.push(...m.genres.map((g) => ({ id: g.id, name: g.name, hue: +g.hue, english_only: !!g.english_only })));
+      WORLD.w = WORLD.h = 1700;
+    }
+    const ids = m ? new Set(GENRES.map((g) => g.id)) : null;
+    SONGS.push(...d.songs.map((s) => fromApi(s, ids)));
+    index();
+    for (const l of d.links || []) LINKS.push(lineFromApi(l));
+    for (const l of d.implied_links || []) {
+      if (byId[l.from_song_id] && byId[l.to_song_id]) {
+        LINKS.push({ a: l.from_song_id, b: l.to_song_id, kind: 'mashup', versionIds: l.version_ids || [] });
+      }
+    }
+    LIB.mode = 'live';
+    try {
+      const r = await fetch('layout/neighbours.json', { cache: 'no-store' });
+      if (r.ok) {
+        // v1 keys it "songs"; v2 "items", which also holds files (kept to songs here).
+        const n = await r.json();
+        const all = n.songs || n.items || {};
+        for (const id in all) {
+          if (byId[id]) LIB.neighbours[id] = all[id].filter(([j]) => byId[j]);
+        }
+      }
+    } catch { /* the cloud falls back to its own guesses */ }
+  } catch {
+    SONGS.length = 0;
+    LINKS.length = 0;
+    LIB.map = null;
+    GENRES.length = 0;
+    GENRES.push(...SAMPLE_GENRES);
+    WORLD.w = 1600; WORLD.h = 1200;
+    SONGS.push(...SAMPLE_SONGS);
+    LINKS.push(...SAMPLE_LINKS);
+    index();
+    LIB.mode = 'sample';
+  }
+}
+
+// Every song a song can go into: his lines one way, mashups both ways. One entry per song, his
+// own line first when there is one.
+export function linksFrom(id) {
+  const out = new Map();
+  const rank = { line: 0, recipe: 1, mashup: 2 };
+  for (const l of LINKS) {
+    let other = null;
+    if (l.kind === 'line') other = l.a === id ? l.b : null;
+    else other = l.a === id ? l.b : l.b === id ? l.a : null;
+    if (!other || !byId[other]) continue;
+    const have = out.get(other);
+    if (!have || rank[l.kind] < rank[have.kind]) out.set(other, l);
+  }
+  return [...out].map(([other, link]) => ({ id: other, link }));
+}
+
+const cap = (k) => (k ? k[0].toUpperCase() + k.slice(1) : 'File');
+
+// The files he owns that hold a song. Live: fetched once per song, then cached.
 export function versionsOf(id) {
+  if (LIB.mode === 'live') return versionCache[id] || [];
   const s = byId[id];
-  if (!s.owned) return [];
+  if (!s || !s.owned) return [];
   const mash = LINKS.filter((l) => l.kind === 'mashup' && (l.a === id || l.b === id)).map((l) => {
     const other = byId[l.a === id ? l.b : l.a];
     return { kind: 'Mashup', name: `${s.title} x ${other.title}`, by: l.by === 'unknown' ? '' : l.by, with: other.id };
@@ -128,6 +270,59 @@ export function versionsOf(id) {
   const extra = (EXTRA[id] || []).map(([kind, name, by]) => ({ kind, name, by }));
   return [...extra, ...mash];
 }
+export const versionCount = (id) => (LIB.mode === 'live' ? (byId[id] || {}).versionCount || 0 : versionsOf(id).length);
 
-// Where tonight's sketch set starts.
+export async function loadVersions(id) {
+  if (LIB.mode !== 'live') return versionsOf(id);
+  if (versionCache[id]) return versionCache[id];
+  const d = await api(`/songs/${encodeURIComponent(id)}`);
+  const out = [];
+  for (const g of d.versions_by_kind || []) {
+    for (const v of g.versions || []) {
+      if (v.present === false) continue;
+      const inside = v.songs || [];
+      const other = inside.find((x) => x.id !== id && byId[x.id]);
+      out.push({
+        kind: cap(v.kind), versionId: v.id, file: v.name, by: v.made_by || '', bpm: v.bpm,
+        name: inside.length > 1 ? inside.map((x) => x.title).join(' x ') : v.name,
+        with: v.kind === 'mashup' && other ? other.id : null,
+      });
+    }
+  }
+  versionCache[id] = out;
+  return out;
+}
+
+// ---------- writes: live goes to the server, sample stays in this page ----------
+export async function savePlacement(id, x, y) {
+  const s = byId[id];
+  if (s) s.placement = { ...(s.placement || {}), x, y, pinned: true, source: 'rafa' };
+  if (LIB.mode === 'live') await api(`/placements/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ x, y, group: s ? s.genre : undefined }) });
+}
+
+export async function addLink(from, to) {
+  if (LIB.mode !== 'live') {
+    const l = { id: `local-${Date.now()}`, a: from, b: to, kind: 'line', note: '', steps: [] };
+    LINKS.push(l);
+    return l;
+  }
+  const link = lineFromApi(await api('/links', { method: 'POST', body: JSON.stringify({ from_song_id: from, to_song_id: to }) }));
+  if (!LINKS.some((l) => l.kind === 'line' && l.id === link.id)) LINKS.push(link);
+  return link;
+}
+
+export async function deleteLink(id) {
+  if (LIB.mode === 'live') await api(`/links/${id}`, { method: 'DELETE' });
+  const i = LINKS.findIndex((l) => l.kind === 'line' && l.id === id);
+  if (i >= 0) LINKS.splice(i, 1);
+}
+
+export const postPlay = (songId, fromId, ref) => api('/plays', {
+  method: 'POST',
+  body: JSON.stringify({ song_id: songId, from_song_id: fromId || null, played_at: new Date().toISOString(), client_ref: ref }),
+});
+export const loadPlays = () => api('/plays?limit=2000');
+export const searchApi = (q) => api(`/search?q=${encodeURIComponent(q)}`);
+
+// Where the sample set starts (live: from his real plays, else an empty trail).
 export const START = { trail: ['ojitos', 'dakiti'], now: 'merehuso' };

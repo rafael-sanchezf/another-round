@@ -1,12 +1,19 @@
 // Wires the three screens (map, play, song) to one canvas, one animation loop and one search bar.
-import { SONGS, fold, versionsOf } from './data.js';
-import { GENRE, rgba, approach, esc } from './core.js';
+import { SONGS, LIB, fold, song, versionCount, loadLibrary, searchApi, hiddenOnMap } from './data.js';
+import { tint, paintGenres, rgba, approach, esc } from './core.js';
 import { loadArt, coverHTML } from './art.js';
+import { playLog } from './log.js';
 import { createMap } from './map.js';
 import { createPlay } from './play.js';
 import { createSong } from './song.js';
 
-await loadArt(); // covers first, so every screen is built with them
+// The real library first (or the sample if the server is down), then covers and his plays, so
+// every screen is built with them.
+await loadLibrary();
+paintGenres(); // live genres and their colors come with the library
+await loadArt();
+await playLog.init();
+document.body.dataset.lib = LIB.mode;
 
 const canvas = document.getElementById('fx');
 const ctx = canvas.getContext('2d');
@@ -46,15 +53,12 @@ const results = document.getElementById('results');
 let hits = [];
 let active = 0;
 
-function renderResults() {
-  const q = fold(input.value.trim());
-  if (!q) {
-    hits = [];
-    results.hidden = true;
-    return;
-  }
-  const played = play.playedIds();
-  hits = SONGS.map((s) => {
+// Live: the server's search, which also reads every file name ("me rehuso" finds Me Rehúso in all
+// eight files). Sample: titles and artists here. Answers that come back late are dropped.
+let asked = 0;
+let searchTimer = 0;
+function localHits(q) {
+  return SONGS.map((s) => {
     const t = fold(s.title), a = fold(s.artist);
     const score = t.startsWith(q) ? 0 : t.includes(q) ? 1 : a.includes(q) ? 2 : -1;
     return { s, score };
@@ -62,14 +66,46 @@ function renderResults() {
     .filter((h) => h.score >= 0)
     .sort((x, y) => x.score - y.score || x.s.title.localeCompare(y.s.title))
     .slice(0, 7);
+}
+function renderResults() {
+  const raw = input.value.trim();
+  const q = fold(raw);
+  if (!q) {
+    hits = [];
+    results.hidden = true;
+    return;
+  }
+  if (LIB.mode !== 'live') {
+    hits = localHits(q);
+    drawResults();
+    return;
+  }
+  clearTimeout(searchTimer);
+  const n = ++asked;
+  searchTimer = setTimeout(async () => {
+    try {
+      const d = await searchApi(raw);
+      if (n !== asked) return;
+      hits = (d.songs || []).map((x) => ({ s: song(x.id) })).filter((h) => h.s).slice(0, 7);
+    } catch {
+      if (n !== asked) return;
+      hits = localHits(q);
+    }
+    drawResults();
+  }, 140);
+}
+function drawResults() {
+  const played = play.playedIds();
   active = Math.min(active, Math.max(0, hits.length - 1));
   results.innerHTML = hits.length
     ? hits.map(({ s }, i) => {
-      const v = versionsOf(s.id).length || 1;
-      const tag = played.has(s.id) ? '<b>played tonight</b>' : s.owned ? `${v} version${v === 1 ? '' : 's'}` : 'not in library';
-      return `<div class="res${i === active ? ' on' : ''}" data-id="${s.id}" style="--c:${rgba(GENRE[s.genre].rgb)}">
+      const v = versionCount(s.id) || 1;
+      // English songs are still found when English is off; on the map they are hidden.
+      const files = s.owned ? `${v} file${v === 1 ? '' : 's'}` : 'not in library';
+      const tag = played.has(s.id) ? '<b>played tonight</b>' : mode === 'map' && hiddenOnMap(s) ? 'English, hidden' : files;
+      return `<div class="res${i === active ? ' on' : ''}" data-id="${s.id}" style="--c:${rgba(tint(s).rgb)}">
         ${coverHTML(s.id, 'rc')}<div class="mid"><div class="tt">${esc(s.title)}</div><div class="ar">${esc(s.artist)}</div></div>
-        <div class="rt">${s.bpm} BPM<br>${tag}</div></div>`;
+        <div class="rt">${s.bpm ? `${s.bpm} BPM` : ''}<br>${tag}</div></div>`;
     }).join('')
     : '<div class="empty">No song or artist matches</div>';
   results.hidden = false;
@@ -101,7 +137,7 @@ input.addEventListener('keydown', (e) => {
   else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
     active = (active + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % Math.max(1, hits.length);
-    renderResults();
+    drawResults();
   }
 });
 results.addEventListener('pointerdown', (e) => {

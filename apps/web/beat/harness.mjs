@@ -34,7 +34,9 @@ export const SONGS = [
   { id: 'gasolina', genre: 'reggaeton', file: "Gasolina (Luigi Beltr†n 'Llegamos a la Disco' Intro Edit).mp3" },
   { id: 'te-felicito', genre: 'reggaeton', file: 'Te Felicito (Luigi Beltr†n Extended Edit).mp3' },
   { id: 'party', genre: 'reggaeton', file: 'Party (Luigi Beltr†n Party Starter).mp3' },
-  { id: 'volvi-yonaguni', genre: 'bachata x reggaeton', file: 'Volví x Yonaguni Mashup, Aventura,Bad Bunny, SIMONET (EXTENDED).mp3' },
+  // Rekordbox's grid on this file sits 45-55 ms after the onsets in every band, ~40 ms later than
+  // on his other MP3s (gridone check, 2026-12-02): scored against the grid moved 40 ms earlier
+  { id: 'volvi-yonaguni', genre: 'bachata x reggaeton', file: 'Volví x Yonaguni Mashup, Aventura,Bad Bunny, SIMONET (EXTENDED).mp3', gridFixMs: -40 },
   { id: 'ultra-solo-house', genre: 'house remix', file: 'Ultra Soloq Remix Conrado & Lucas Cash.wav' },
   { id: 'salsa-synth', genre: 'salsa (synthetic)', synth: 'salsa', seed: 11 },
   { id: 'salsa-dura-synth', genre: 'salsa (synthetic)', synth: 'salsaDura', seed: 23 },
@@ -341,7 +343,8 @@ function main() {
     const song = loadSong(s);
     // Rekordbox's grid on an MP3 sits ~15 ms later than afconvert's decode of it (--check-grid:
     // kick onsets at -10 ms on MP3s, +5 ms on WAVs); line the truth up with the audio we decode
-    const beats = song.file && /\.mp3$/i.test(song.file) ? song.beats.map((b) => b - MP3_SHIFT) : song.beats;
+    const shift = (song.file && /\.mp3$/i.test(song.file) ? -MP3_SHIFT : 0) + (s.gridFixMs || 0) / 1000;
+    const beats = shift ? song.beats.map((b) => b + shift) : song.beats;
     const noisyAudio = roomify(song.samples, SR, 5);
     const tap = { at: 4, sdMs: 25 };
     const clean = scoreSong(song.samples, beats, song.bpm);

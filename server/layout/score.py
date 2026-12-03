@@ -8,6 +8,7 @@
   uv run --script server/layout/score.py --dry-run   only list what would be scored
   uv run --script server/layout/score.py --import-table FILE --by "who"
                                                      load a hand-scored table (the first pass)
+  Map v2 (its own genre list, songs and files): score_v2.py
 
 A score is kept until PROMPT_VERSION changes: a song is never scored twice for the same prompt.
 """
@@ -39,16 +40,33 @@ GENRES = {
     "salsa": "Salsa",
     "merengue": "Merengue, including mambo and merengue de calle",
 }
+VERSIONS_OF_SCORES = {
+    1: ("map-scores/1", REPO / "data" / "layout" / "song-scores.json", GENRES),
+}  # map v2 scores songs and files with its own genre list: score_v2.py
 SCENES = ["Puerto Rico", "Colombia", "Spain", "Argentina", "Dominican Republic", "Panama", "Venezuela",
           "Mexico", "Chile", "Brazil", "Caribbean", "US", "UK", "Europe"]
 
-SYSTEM = f"""You score songs for a DJ's map of his own library. The map puts each genre in a bubble around a
+# The song's lasting representation: these AI axes, plus BPM (Rekordbox, via data/library.db) and
+# artists (data/names/versions.json). Similarity is measured on all of them, never on the 2D map;
+# later features (suggesting lines, ranking next songs) read the same axes.
+def build(genres: dict) -> tuple[dict, str, dict]:
+    axes = {
+        "genre": f"share of each genre, {len(genres)} numbers summing to 1: " + ", ".join(genres),
+        "year": "release year of the original song; null when unknown",
+        "energy": "0 chill or ballad to 1 peak-time banger",
+        "mood": "0 dark or sad to 1 bright or happy",
+        "scene": "where the sound comes from, one of: " + ", ".join(SCENES) + "; null when unknown",
+        "confidence": "high, medium or low: how well the scorer knows the song",
+        "why": "a few words on anything surprising",
+        "artists_guess": "artists named by the scorer, only for songs the file names give none",
+    }
+    system = f"""You score songs for a DJ's map of his own library. The map puts each genre in a bubble around a
 color wheel and places songs near related songs. Score the composition (the original song), not a remix
 or mashup of it, using what you know about it. Version file names are context only.
 
 Axes:
 - genre: share of each genre in the song, summing to 1. Give a second genre 0.35 or more only when the
-  song truly sits between two genres. Genres: {json.dumps(GENRES, ensure_ascii=False)}
+  song truly sits between two genres. Genres: {json.dumps(genres, ensure_ascii=False)}
 - year: release year of the original, or null if you do not know the song.
 - energy: 0 (chill, ballad) to 1 (peak-time banger).
 - mood: 0 (dark, sad) to 1 (bright, happy).
@@ -57,23 +75,33 @@ Axes:
 - why: at most 12 words on anything surprising, else empty.
 - artists_guess: only if the song has no artists listed and you know who made it, else empty list.
 Say "low" rather than invent: a wrong guess moves the song to the wrong part of the map."""
+    schema = {
+        "type": "object",
+        "properties": {
+            "genre": {"type": "object", "properties": {g: {"type": "number"} for g in genres},
+                      "required": list(genres), "additionalProperties": False},
+            "year": {"type": ["integer", "null"]},
+            "energy": {"type": "number"},
+            "mood": {"type": "number"},
+            "scene": {"type": ["string", "null"]},
+            "confidence": {"type": "string", "enum": ["high", "medium", "low"]},
+            "why": {"type": "string"},
+            "artists_guess": {"type": "array", "items": {"type": "string"}},
+        },
+        "required": ["genre", "year", "energy", "mood", "scene", "confidence", "why", "artists_guess"],
+        "additionalProperties": False,
+    }
+    return axes, system, schema
 
-SCHEMA = {
-    "type": "object",
-    "properties": {
-        "genre": {"type": "object", "properties": {g: {"type": "number"} for g in GENRES},
-                  "required": list(GENRES), "additionalProperties": False},
-        "year": {"type": ["integer", "null"]},
-        "energy": {"type": "number"},
-        "mood": {"type": "number"},
-        "scene": {"type": ["string", "null"]},
-        "confidence": {"type": "string", "enum": ["high", "medium", "low"]},
-        "why": {"type": "string"},
-        "artists_guess": {"type": "array", "items": {"type": "string"}},
-    },
-    "required": ["genre", "year", "energy", "mood", "scene", "confidence", "why", "artists_guess"],
-    "additionalProperties": False,
-}
+
+AXES, SYSTEM, SCHEMA = build(GENRES)
+
+
+def select(v: int) -> None:
+    """Score for map v1 (7 genres) or v2 (5 genres): its own prompt version and score file."""
+    global PROMPT_VERSION, SCORES, GENRES, AXES, SYSTEM, SCHEMA
+    PROMPT_VERSION, SCORES, GENRES = VERSIONS_OF_SCORES[v]
+    AXES, SYSTEM, SCHEMA = build(GENRES)
 
 
 class NoApiKey(RuntimeError):
@@ -156,6 +184,8 @@ def load_cache() -> dict:
 
 def save_cache(doc: dict) -> None:
     SCORES.parent.mkdir(parents=True, exist_ok=True)
+    doc["axes"] = AXES
+    doc["also_used"] = {"bpm": "from data/library.db (Rekordbox)", "artists": "from data/names/versions.json"}
     doc["songs"] = dict(sorted(doc["songs"].items()))
     SCORES.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
 
@@ -275,6 +305,7 @@ def main() -> None:
     ap.add_argument("--import-table", type=Path)
     ap.add_argument("--by", default="hand")
     a = ap.parse_args()
+    select(1)
     if a.import_table:
         import_table(a.import_table, a.by)
     else:

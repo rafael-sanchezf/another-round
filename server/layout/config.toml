@@ -15,9 +15,25 @@ genres = [
   { id = "merengue",  name = "Merengue",    hue = 100 },
 ]
 
+[genre_affinity]
+# How alike two genres are, 0 (unrelated) to 1 (the same). Pairs not listed are 0. Used to measure
+# how far apart two songs' genre mixes are; it does not decide where the bubbles are drawn.
+trap-new        = 0.6
+new-reggaeton   = 0.6
+reggaeton-old   = 0.6
+trap-reggaeton  = 0.4
+trap-old        = 0.2
+new-old         = 0.2
+salsa-merengue  = 0.5
+old-salsa       = 0.15
+old-merengue    = 0.15
+open-new        = 0.15
+open-reggaeton  = 0.15
+open-old        = 0.1
+
 [distance]
 # How unlike two songs are, from 0 (same) to 1. A weighted mean of these parts.
-genre  = 0.40   # how far apart their genre mixes sit on the wheel
+genre  = 0.40   # how far apart their genre mixes are, using [genre_affinity]
 era    = 0.30   # years apart, divided by era_years
 bpm    = 0.12   # BPM apart (half and double time folded), divided by bpm_span; skipped if unknown
 energy = 0.08
@@ -39,8 +55,8 @@ between_min   = 0.35   # a song whose second genre scores this much or more sits
 min_gap       = 0.022  # dots keep at least this far apart (shrunk automatically in a full bubble)
 
 [solver]
-home_pull     = 0.06   # pull toward the song's genre home, against the pull of related songs
-inner_spread  = 2.5    # inside a bubble, two songs this unlike (D = 0.4) sit a bubble's width apart
+home_pull     = 0.15   # pull toward the song's genre home, against the pull of related songs
+inner_spread  = 4.0    # inside a bubble, two songs this unlike (D = 0.25) sit a bubble's width apart
 iterations    = 400    # full layout
 new_song_iterations = 80
 neighbors     = 5      # a new song starts from its nearest songs already on the map

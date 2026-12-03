@@ -2,10 +2,11 @@
 // the same line. To the right the line splits into one lane per song that can come next; each
 // title sits on its own lane, artist and BPM under it. On every beat a wave leaves the playing
 // song and travels down the line and into the lanes.
-import { LINKS, START, song, versionsOf } from './data.js';
-import { GENRE, rgba, beat, approach, clamp, esc } from './core.js';
+import { SONGS, LIB, START, song, linksFrom, versionCount, loadVersions } from './data.js';
+import { tint, rgba, beat, approach, clamp, esc } from './core.js';
 import { coverHTML, avatarHTML, blendHTML, setBlend } from './art.js';
 import { detailHTML } from './detail.js';
+import { createCloud } from './cloud.js';
 import { playLog } from './log.js';
 
 const smooth = (a, b, x) => {
@@ -15,14 +16,28 @@ const smooth = (a, b, x) => {
 
 export function createPlay({ root, onOpenSong }) {
   const stage = root.querySelector('#stage');
-  const state = { trail: [...START.trail], now: START.now, options: [], sel: null };
+  // view: 'lanes' (a few options as lanes) or 'cloud' (many songs around the line).
+  // shortlist: songs he picked in the cloud and compares as lanes.
+  const state = { ...liveStart(), options: [], sel: null, view: 'lanes', shortlist: null };
+
+  // Live: tonight's real plays (the last 12 hours) set the trail and the song playing; with none,
+  // it starts on Me Rehúso, or the first song, with an empty trail. Sample: the sample set.
+  function liveStart() {
+    if (LIB.mode !== 'live') return { trail: [...START.trail], now: START.now };
+    const tonight = playLog.recent().filter((e) => Date.now() - e.at < 12 * 3600e3 && song(e.to));
+    if (tonight.length) {
+      const ids = tonight.map((e) => e.to);
+      return { trail: ids.slice(0, -1).filter((id) => id !== ids[ids.length - 1]).slice(-3), now: ids[ids.length - 1] };
+    }
+    return { trail: [], now: song('me-rehuso--danny-ocean') ? 'me-rehuso--danny-ocean' : SONGS[0].id };
+  }
   const nodes = new Map();
   let W = 0, H = 0, ins = { t: 0, r: 0, b: 0, l: 0 };
   let narrow = false, base = 54, first = true, lastBeat = -1;
   // Focus: one next song picked to look at closely. Only "It's playing" moves the set on.
   let focus = false;
   // Where the line runs and where it splits; animated so a new layout glides into place.
-  const geo = { lineY: 0, nowX: 0, splitX: 0, laneX: 0, right: 0 };
+  const geo = { lineY: 0, nowX: 0, splitX: 0, laneX: 0, right: 0, trunkEnd: 0 };
   const goal = { ...geo };
 
   const box = (cls, html) => {
@@ -35,8 +50,40 @@ export function createPlay({ root, onOpenSong }) {
   const steps = box('steps', '');
   const beats = box('beats', '<div class="row"><i></i><i></i><i></i><i></i></div><span>tap on the 1</span>');
   const beatDots = [...beats.el.querySelectorAll('i')];
+
+  const controls = document.createElement('div');
+  controls.className = 'pv-controls';
+  controls.innerHTML = `<div class="pv-short" hidden></div><div class="pv-switch"><button data-view="lanes">Lanes</button><button data-view="cloud">Cloud</button></div>`;
+  root.append(controls);
+  const shortChip = controls.querySelector('.pv-short');
+  controls.addEventListener('click', (e) => {
+    const v = e.target.closest('[data-view]');
+    if (v) setView(v.dataset.view);
+    if (e.target.closest('[data-act=all]')) {
+      state.shortlist = null;
+      computeOptions();
+      place();
+    }
+  });
+  const cloud = createCloud({
+    stage,
+    controls,
+    onAdvance: (id, link) => advance({ id, link }),
+    onCompare: (list) => {
+      state.shortlist = list;
+      setView('lanes');
+    },
+  });
+  controls.querySelector('[data-view="lanes"]').classList.add('on');
+  function setView(v) {
+    state.view = v;
+    focus = false;
+    controls.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === v));
+    computeOptions();
+    place();
+  }
   steps.el.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-act], [data-alt], [data-blend]');
+    const t = e.target.closest('[data-act], [data-blend]');
     const sel = state.options.find((o) => o.key === state.sel);
     if (!t) {
       if (!focus) { focus = true; place(); } // the short steps open the full view
@@ -45,9 +92,6 @@ export function createPlay({ root, onOpenSong }) {
     if (t.dataset.blend) {
       setBlend(t.dataset.blend);
       steps.el.querySelectorAll('[data-blend]').forEach((b) => b.classList.toggle('on', b === t));
-    } else if (t.dataset.alt) {
-      state.sel = t.dataset.alt;
-      place();
     } else if (t.dataset.act === 'back') {
       focus = false;
       place();
@@ -61,24 +105,25 @@ export function createPlay({ root, onOpenSong }) {
     refreshMeta();
   });
 
-  beat.setBpm(song(state.now).bpm, performance.now());
+  beat.setBpm(song(state.now).bpm || 100, performance.now());
   playLog.seedIfEmpty([...state.trail, state.now]);
 
   // ---------- what can come next ----------
   function computeOptions() {
     const played = new Set([...state.trail, state.now]);
     const list = [];
-    for (const l of LINKS) {
-      if (l.a === state.now) list.push({ id: l.b, link: l });
-      else if (l.b === state.now) list.push({ id: l.a, link: l });
+    if (state.shortlist) {
+      for (const x of state.shortlist) list.push({ id: x.id, link: x.link || { kind: 'none' } });
+    } else {
+      list.push(...linksFrom(state.now)); // his lines one way, mashups both ways
     }
     for (const o of list) {
       o.played = played.has(o.id);
       o.key = o.played ? `again:${o.id}` : o.id;
     }
     // Lines he drew first, then mashups he owns, songs already played last.
-    const rank = (o) => (o.played ? 2 : o.link.kind === 'recipe' ? 0 : 1);
-    list.sort((p, q) => rank(p) - rank(q));
+    const rank = (o) => (o.played ? 2 : o.link.kind === 'mashup' ? 1 : 0);
+    if (!state.shortlist) list.sort((p, q) => rank(p) - rank(q));
     state.options = list.slice(0, 8);
     const pick = state.options.find((o) => !o.played) || state.options[0];
     state.sel = pick ? pick.key : null;
@@ -92,7 +137,7 @@ export function createPlay({ root, onOpenSong }) {
       return r;
     }
     const s = song(id);
-    const g = GENRE[s.genre];
+    const g = tint(s);
     const el = document.createElement('div');
     el.className = 'node';
     el.innerHTML = `<div class="row">${coverHTML(id)}<div class="t">${esc(s.title)}</div></div><div class="sub"></div>`;
@@ -131,27 +176,38 @@ export function createPlay({ root, onOpenSong }) {
 
   function nowMeta() {
     const s = song(state.now);
-    const v = versionsOf(state.now).length || 1;
-    return `${avatarHTML(state.now)}<span class="a">${esc(s.artist)}</span> · ${Math.round(beat.bpm)} BPM${beat.tapped ? ' tapped' : ''} · ${v} version${v === 1 ? '' : 's'}`;
+    const v = versionCount(state.now) || 1;
+    const bpm = s.bpm || beat.tapped ? `${Math.round(beat.bpm)} BPM${beat.tapped ? ' tapped' : ''}` : 'BPM unknown';
+    return `${avatarHTML(state.now)}<span class="a">${esc(s.artist)}</span> · ${bpm} · ${v} file${v === 1 ? '' : 's'}`;
   }
   function refreshMeta() {
     const r = nodes.get(state.now);
     if (r) r.sub.innerHTML = nowMeta();
   }
 
-  function fillSteps(o) {
+  function fillSteps(o, refresh = false) {
     const key = `${focus ? 'F' : 'S'}:${state.now}:${o.key}`;
     if (steps.key === key) return;
     steps.key = key;
     steps.el.classList.toggle('detail', focus);
-    steps.el.style.setProperty('--c', rgba(GENRE[song(o.id).genre].rgb));
+    steps.el.style.setProperty('--c', rgba(tint(song(o.id)).rgb));
     const l = o.link;
     const body = l.kind === 'recipe'
       ? `<ol>${l.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`
       : `<p class="mash"><b>Mashup</b>${l.by && l.by !== 'unknown' ? ` by ${esc(l.by)}` : ''}${l.note ? ` · ${esc(l.note)}` : ''}. Play the file.</p>`;
     steps.el.innerHTML = focus
-      ? detailHTML(state.now, o, state.options)
+      ? detailHTML(state.now, o)
       : `${body}<p class="hint">Tap for how to mix in, mashups and alternatives</p>`;
+    // Live: the files are fetched once per song; redraw the detail when they arrive.
+    if (focus && LIB.mode === 'live' && !refresh) {
+      Promise.all([loadVersions(o.id), loadVersions(state.now)]).then(() => {
+        if (steps.key === key) {
+          steps.key = '';
+          fillSteps(o, true);
+        }
+      }).catch(() => {});
+    }
+    if (refresh) return; // same song, more detail: no fade, keep the scroll
     steps.el.scrollTop = 0;
     steps.a = 0;
     steps.jump = true;
@@ -166,7 +222,7 @@ export function createPlay({ root, onOpenSong }) {
     setRole(nowR, 'now');
     ownCover(nowR);
     nowR.sub.innerHTML = nowMeta();
-    beats.el.style.setProperty('--c', rgba(GENRE[song(state.now).genre].rgb));
+    beats.el.style.setProperty('--c', rgba(tint(song(state.now)).rgb));
 
     const trail = state.trail.slice(-3).reverse().map((id, k) => {
       const r = nodeFor(id, id);
@@ -185,13 +241,15 @@ export function createPlay({ root, onOpenSong }) {
       if (o.link.kind === 'mashup') setCover(r, `blend:${state.now}`, blendHTML(state.now, o.id));
       else ownCover(r);
       const s = song(o.id);
-      r.sub.innerHTML = `<span class="a">${esc(s.artist)}</span> · ${o.played ? 'Played' : `${s.bpm} BPM`}`;
+      r.sub.innerHTML = `<span class="a">${esc(s.artist)}</span> · ${o.played ? 'Played' : s.bpm ? `${s.bpm} BPM` : 'BPM unknown'}`;
       live.add(o.key);
       return r;
     });
     const selR = opts.find((r) => r.role === 'sel');
-    if (selR) fillSteps(selR.opt);
-    steps.ta = selR ? 1 : 0;
+    if (selR && focus) fillSteps(selR.opt); // how to mix in shows only once he taps into a song
+    steps.ta = selR && focus ? 1 : 0;
+    shortChip.hidden = !state.shortlist || state.view !== 'lanes';
+    shortChip.innerHTML = `Shortlist of ${state.shortlist ? state.shortlist.length : 0}<button data-act="all">Show all</button>`;
     beats.ta = 1;
 
     if (!narrow) {
@@ -209,6 +267,7 @@ export function createPlay({ root, onOpenSong }) {
       nowR.ty = goal.lineY - (nowR.h + base * nowR.gap);
       goal.splitX = clamp(L + span * 0.42, goal.nowX + nowR.w + 30, L + span * 0.6);
       goal.laneX = goal.splitX + span * 0.09;
+      goal.trunkEnd = state.view === 'cloud' ? goal.right : goal.splitX;
 
       let edge = goal.nowX - 34;
       trail.forEach((r) => {
@@ -247,10 +306,22 @@ export function createPlay({ root, onOpenSong }) {
       goal.splitX = ins.l + 12;
       goal.laneX = ins.l + 36;
       goal.right = W - ins.r - 6;
+      goal.trunkEnd = goal.right;
 
       beats.tx = L;
       beats.ty = y + nowR.h + nowR.sub.offsetHeight + 4;
       stackLanes(opts, goal.laneX + 4, R - goal.laneX - 4, beats.ty + 52, B, false);
+    }
+
+    if (state.view === 'cloud') {
+      for (const r of opts) {
+        r.hidden = true;
+        r.ta = 0;
+      }
+      steps.ta = 0;
+      cloud.show({ nowId: state.now, played: new Set([...state.trail, state.now]), geo: goal, W, H, ins, narrow });
+    } else if (cloud.isActive()) {
+      cloud.hide();
     }
 
     for (const [key, r] of nodes) {
@@ -307,7 +378,6 @@ export function createPlay({ root, onOpenSong }) {
       r.ts = r.role === 'sel' ? 0.6 : 0.46;
       measure(r, avail / r.ts);
       r.block = (r.h + r.sub.offsetHeight) * r.ts;
-      if (r.role === 'sel') r.block += steps.el.offsetHeight + base * 0.12;
     }
     const total = opts.reduce((n, r) => n + r.block, 0) + gap * Math.max(0, opts.length - 1);
     let y = center ? clamp(top, goal.lineY - total / 2, Math.max(top, bottom - total)) : top;
@@ -324,28 +394,46 @@ export function createPlay({ root, onOpenSong }) {
   }
 
   // ---------- taps ----------
+  // One tap opens a song's focus view (or closes it); a double tap says it is playing now.
+  // The single tap waits a moment so a double tap is never mistaken for two singles.
+  let lastTap = { key: null, t: 0 };
+  let tapTimer = 0;
   function onTap(key) {
     const r = nodes.get(key);
     if (!r || r.dead) return;
-    if (r.role === 'now' && onOpenSong) {
-      onOpenSong(r.id); // the playing song's page: versions, stats, where it goes
-    } else if (r.role === 'sel' && focus) {
-      focus = false; // tapping the focused song again goes back to all options
-      place();
-    } else if (r.role === 'opt' || r.role === 'sel') {
-      state.sel = key;
-      focus = true;
-      place();
+    if (r.role === 'now') {
+      if (onOpenSong) onOpenSong(r.id); // the playing song's page: versions, stats, where it goes
+      return;
     }
+    if (r.role !== 'opt' && r.role !== 'sel') return;
+    const t = performance.now();
+    clearTimeout(tapTimer);
+    if (lastTap.key === key && t - lastTap.t < 330) {
+      lastTap = { key: null, t: 0 };
+      advance(r.opt);
+      return;
+    }
+    lastTap = { key, t };
+    tapTimer = setTimeout(() => {
+      if (!nodes.has(key)) return;
+      if (r.role === 'sel' && focus) focus = false;
+      else {
+        state.sel = key;
+        focus = true;
+      }
+      place();
+    }, 240);
   }
 
   function advance(o) {
     focus = false;
+    state.shortlist = null;
+    cloud.clear();
     playLog.add(state.now, o.id);
     state.trail = state.trail.filter((t) => t !== o.id);
     state.trail.push(state.now);
     state.now = o.id;
-    beat.setBpm(song(o.id).bpm, performance.now());
+    beat.setBpm(song(o.id).bpm || beat.bpm, performance.now());
     computeOptions();
     place();
   }
@@ -435,7 +523,7 @@ export function createPlay({ root, onOpenSong }) {
       beatDots.forEach((d, i) => d.classList.toggle('on', i === b4));
       lastBeat = bi;
     }
-    const gNow = GENRE[song(state.now).genre].rgb;
+    const gNow = tint(song(state.now)).rgb;
     const white = [235, 235, 245];
 
     // Glow of the playing song's color, breathing on the 1.
@@ -461,7 +549,8 @@ export function createPlay({ root, onOpenSong }) {
     ctx.lineJoin = 'round';
 
     // Trunk: from the left edge, under the played songs and the playing one, to the split.
-    const trunkEnd = narrow ? geo.right : geo.splitX;
+    const trunkEnd = geo.trunkEnd;
+    cloud.update(dt, now, env * amp);
     const tb = [];
     for (let x = -10; x <= trunkEnd; x += 3) tb.push({ x, y: geo.lineY });
     tb.push({ x: trunkEnd, y: geo.lineY });
@@ -485,7 +574,7 @@ export function createPlay({ root, onOpenSong }) {
     for (const r of nodes.values()) {
       if (r.role !== 'opt' && r.role !== 'sel') continue;
       if (r.grow < 0.01 || r.a < 0.01) continue;
-      const og = GENRE[song(r.id).genre].rgb;
+      const og = tint(song(r.id)).rgb;
       const isSel = r.role === 'sel';
       const played = r.opt && r.opt.played;
       const laneY = lineOf(r);
@@ -536,6 +625,10 @@ export function createPlay({ root, onOpenSong }) {
       stroke(ctx, pts, n);
     }
 
+    if (state.view === 'cloud') {
+      cloud.drawThreads(ctx, geo.lineY, gNow);
+      return;
+    }
     // Where the line splits.
     const sp = trunk.find((q) => q.x >= geo.splitX) || trunk[trunk.length - 1];
     ctx.fillStyle = rgba(gNow, 1);

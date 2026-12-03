@@ -22,6 +22,10 @@ ART = (pathlib.Path(__file__).resolve().parents[2] / "data" / "art").resolve()
 class NoCache(http.server.SimpleHTTPRequestHandler):
     def translate_path(self, path):
         clean = urllib.parse.unquote(path.split("?", 1)[0].split("#", 1)[0])
+        if clean == "/layout/neighbours.json":  # the placement model's nearest songs, read only
+            layout = ART.parent / "layout"
+            v2 = layout / "neighbours-v2.json"  # map v2 (2026-12-03), when it has been built
+            return str(v2 if v2.exists() else layout / "neighbours.json")
         if clean.startswith("/art/"):
             target = (ART / clean[len("/art/"):]).resolve()
             return str(target if ART in target.parents else ART / "missing")

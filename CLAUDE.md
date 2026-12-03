@@ -5,14 +5,17 @@ between two songs when one goes well into the other, step-by-step transition rec
 controller, and a play mode, the map growing out of the playing song, that knows what he already played. Personal tool first.
 Working name **Another Round** (Rafa, 2026-12-02, "for now"): Sech and Darell's "Otro Trago"
 translated into English the way the remixer Boyd titles his remixes. It is in English because the
-repo is part of his recruiting portfolio. The GitHub repo was renamed to `another-round` the same
-day; the local folder stays `~/code/dj-map` for now, and the server package keeps the name `djmap`.
+repo is part of his recruiting portfolio. The GitHub repo and the folder are `another-round`
+(folder renamed 2026-12-03); `~/code/dj-map` is a shortcut to it, kept so older sessions and the
+server's Python setup keep working. The server package keeps the name `djmap`.
 Started 2026-12-02 as startup idea 9 (`~/cbs/startup-ideas/IDEAS.md`).
 
-**State (2026-12-02): phase 1 started.** The motion sketch of both screens is in
-`apps/web/sketch/` (plain HTML, CSS and JavaScript, no build step), waiting on his yes. Run it with
-`python3 apps/web/serve.py` (or the "sketch" entry in `.claude/launch.json`); he opens
-`http://<the Mac's wifi address>:8420` on the iPad or iPhone.
+**State (2026-12-02): phase 1 started.** The sketch in `apps/web/sketch/` (plain HTML, CSS and
+JavaScript, no build step) runs on his real library from the server on port 8421 and saves his
+drags, lines and plays there; with the server down it falls back to the sample in `data.js`,
+labelled. Run `python3 apps/web/serve.py` (or the "sketch" entry in `.claude/launch.json`) plus
+the library server (`uv run djmap serve` in `server/`); he opens `http://<the Mac's wifi
+address>:8420` on the iPad or iPhone. Covers: `python3 apps/web/fetch_art.py` after new songs.
 
 ## Read first
 
@@ -63,8 +66,14 @@ decided for him (his rule, 2026-12-02). Details and the move log: `ROADMAP.md`, 
   and BPM, and a wave traveling down it on each beat. Search on every screen. Album covers and
   artist photos on every song; a mashup's cover blends both songs' covers. A third screen, the
   song page: numbers, his history with it, versions he owns, songs it goes into, more online.
-- In play mode a tap on a next song opens its focus view (how to mix in, mashups, alternatives);
-  only "It's playing" moves the set on. Never make a single tap advance.
+- In play mode a single tap on a next song opens its focus view (mashups and versions first, then
+  how to mix in; no "or instead" list); a double tap says it is playing. Never make a single tap advance, and never show
+  how to mix in on the lanes. Play mode has two views: Lanes (a few options) and Cloud (many songs
+  around the line; tap to shortlist, Compare to see them as lanes).
+- The next-song options and the mixing steps in the sketch are placeholders (2026-12-02): only the
+  mashup pairs come from his real files. Never present a guess as a fact; mark it. What replaces
+  them, and how steps get targeted: `ROADMAP.md`, "Where the next songs come from" and "Mixing
+  steps that actually help".
 - It learns (2026-12-02): every play, transition and one-tap "worked or rough" is kept, and comes
   back as stats and as the order of his options, so he gets better the more he uses it. See
   `ROADMAP.md`, "It learns". Map positions will come from a one-time embedding per song, built in a
@@ -77,6 +86,9 @@ decided for him (his rule, 2026-12-02). Details and the move log: `ROADMAP.md`, 
   (original, remix, edit, mashup, full mix) and points at every song inside it. Searching a song
   lists every version that contains it.
 - Search and play mode say when a song was last played.
+- Mixgraph is the model to follow, rebuilt for Latin open format (2026-12-03): mirror its loop and
+  its explained score, beat it on Latin rhythm, his own history and steps on his controller.
+  Personal first; release undecided. See `ROADMAP.md`, "Mixgraph is the model".
 - Wanted later: "now playing" without a tap, a SoundCloud partner that finds and files remixes,
   making his own mashups in plain English.
 
@@ -99,8 +111,10 @@ him". Treat those as defaults, not as decided.
 - **SoundCloud:** fetch only what a creator offers for download. No stream ripping (stated to Rafa
   2026-12-02; his to overrule).
 - **Glanceable in play mode:** big text, few words, no typing, readable in a dark room.
-- **The repo is public** (2026-12-02): `github.com/rafael-sanchezf/another-round`, part of his coding
-  portfolio. Commit and push only when he asks. Before any commit, nothing personal goes in: no
+- **The repo will be public** (2026-12-02): `github.com/rafael-sanchezf/another-round`, for his coding
+  portfolio. Private for now (his call, the same evening): it goes public only when he says it is
+  presentable to a recruiter, never on a session's own judgment. Write every commit as if it were
+  already public. Commit and push only when he asks. Before any commit, nothing personal goes in: no
   keys or tokens, no files from his disk named as they sit there (`server/names/overrides.txt` is
   git-ignored for that reason), no album art, and test fixtures stay hand-written fakes.
 - Facts about Rekordbox, the controller and SoundCloud in these docs are from memory unless a doc

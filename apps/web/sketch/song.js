@@ -2,8 +2,8 @@
 // every version he owns, where it goes (lines he drew and mashups he owns, most used first), and
 // what the crate partner will look for online. Opened from search, the map card, the Song tab, or
 // by tapping the playing song.
-import { LINKS, song, versionsOf } from './data.js';
-import { GENRE, rgba, esc } from './core.js';
+import { LIB, song, linksFrom, versionsOf, loadVersions } from './data.js';
+import { tint, rgba, esc } from './core.js';
 import { coverHTML, avatarHTML, artOf, blendHTML } from './art.js';
 import { playLog, ago } from './log.js';
 
@@ -11,18 +11,21 @@ export function createSong({ root, onPlay, playedTonight }) {
   const body = root.querySelector('.scroll');
   let current = null;
 
-  function show(id) {
+  function show(id, refresh = false) {
     current = id;
+    // Live: the files come from the server once; draw now, then again when they arrive.
+    if (LIB.mode === 'live' && !refresh) {
+      loadVersions(id).then(() => { if (current === id) show(id, true); }).catch(() => {});
+    }
     const s = song(id);
-    const g = GENRE[s.genre];
+    const g = tint(s);
     const a = artOf(id);
     const versions = versionsOf(id);
     const plays = playLog.plays(id);
     const len = a.seconds ? `${Math.floor(a.seconds / 60)}:${String(a.seconds % 60).padStart(2, '0')}` : '—';
-    const links = LINKS.filter((l) => l.a === id || l.b === id)
-      .map((l) => ({ l, other: l.a === id ? l.b : l.a }))
-      .map((x) => ({ ...x, used: playLog.used(id, x.other) }))
-      .sort((p, q) => q.used - p.used || (p.l.kind === 'recipe' ? -1 : 1) - (q.l.kind === 'recipe' ? -1 : 1));
+    const links = linksFrom(id)
+      .map((x) => ({ l: x.link, other: x.id, used: playLog.used(id, x.id) }))
+      .sort((p, q) => q.used - p.used || (p.l.kind === 'mashup' ? 1 : 0) - (q.l.kind === 'mashup' ? 1 : 0));
 
     root.style.setProperty('--c', rgba(g.rgb));
     root.style.setProperty('--glow', rgba(g.rgb, 0.16));
@@ -34,9 +37,9 @@ export function createSong({ root, onPlay, playedTonight }) {
           <h1>${esc(s.title)}</h1>
           <p class="who">${avatarHTML(id)}${esc(s.artist)}</p>
           <div class="stats">
-            <div><b>${s.bpm}</b><span>BPM</span></div>
+            <div><b>${s.bpm || '—'}</b><span>BPM</span></div>
             <div><b>—</b><span>Key</span></div>
-            <div><b>${s.year}</b><span>Year</span></div>
+            <div><b>${s.year || '—'}</b><span>Year</span></div>
             <div><b>${len}</b><span>Length</span></div>
           </div>
           ${a.album ? `<p class="album">From ${esc(a.album)}</p>` : ''}
@@ -67,10 +70,10 @@ export function createSong({ root, onPlay, playedTonight }) {
           ${links.length
             ? `<div class="list">${links.map(({ l, other, used }) => {
               const o = song(other);
-              const how = l.kind === 'recipe' ? `${l.steps.length} steps` : `Mashup${l.by && l.by !== 'unknown' ? ` · ${esc(l.by)}` : ''}`;
-              return `<div class="go" data-id="${other}" style="--oc:${rgba(GENRE[o.genre].rgb)}">
+              const how = l.kind === 'recipe' ? `${l.steps.length} sample steps` : l.kind === 'line' ? 'Your line' : `Mashup${l.by && l.by !== 'unknown' ? ` · ${esc(l.by)}` : ''}`;
+              return `<div class="go" data-id="${other}" style="--oc:${rgba(tint(o).rgb)}">
                 ${l.kind === 'mashup' ? blendHTML(id, other, 'go-cv') : coverHTML(other, 'go-cv')}
-                <div class="go-t"><div class="n">${esc(o.title)}</div><div class="by">${esc(o.artist)} · ${o.bpm} BPM</div></div>
+                <div class="go-t"><div class="n">${esc(o.title)}</div><div class="by">${esc(o.artist)}${o.bpm ? ` · ${o.bpm} BPM` : ''}</div></div>
                 <div class="go-r"><div>${how}</div>${used ? `<b>used ${used}×</b>` : ''}</div>
               </div>`;
             }).join('')}</div>`
@@ -90,7 +93,7 @@ export function createSong({ root, onPlay, playedTonight }) {
     body.querySelectorAll('.go').forEach((el) => {
       el.onclick = () => show(el.dataset.id);
     });
-    body.scrollTop = 0;
+    if (!refresh) body.scrollTop = 0;
   }
 
   return { show, current: () => current };

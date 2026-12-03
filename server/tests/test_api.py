@@ -5,7 +5,7 @@ from djmap.api import create_app
 
 def client(lib):
     lib.run()
-    return TestClient(create_app(lib.db_path))
+    return TestClient(create_app(lib.db_path, lib.names_path, inbox_dir=lib.inbox, drafts_path=lib.drafts))
 
 
 def test_search_me_rehuso_lists_every_version_by_kind(lib):

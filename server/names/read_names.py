@@ -6,6 +6,12 @@
 
 Run:   uv run --script server/names/read_names.py          (writes data/names/)
 Test:  uv run --script server/names/read_names.py --test   (accent repair only)
+One:   uv run --script server/names/read_names.py --file PATH [--file PATH ...] [--root DIR]
+       Reads only those files and writes nothing: one JSON line per file on stdout,
+       {"version": {...}, "new_songs": [...]}, or {"path": ..., "error": ...} with exit status 1.
+       The version is what the full run would write for that file; new_songs are the songs it
+       points at that data/names/versions.json does not list yet. --root names the music folder
+       for a file outside ~/Music/DJ and the Music app (default: the file's own folder).
 
 Read only: music files are opened for their tags and never written, renamed or moved.
 
@@ -19,7 +25,9 @@ The script joins both, so a re-run reproduces data/names/versions.json exactly.
 """
 from __future__ import annotations
 
+import argparse
 import json
+import os
 import re
 import sys
 import unicodedata
@@ -112,14 +120,16 @@ ACCENT_CASES = {
 }
 
 
-def self_test() -> None:
+def self_test(quiet: bool = False) -> None:
+    out = sys.stderr if quiet else sys.stdout
     bad = 0
     for raw, want in ACCENT_CASES.items():
         got = fix_accents(raw)
         if got != unicodedata.normalize("NFC", want):
             bad += 1
-            print(f"FAIL {raw!r}\n  got  {got!r}\n  want {want!r}")
-    print(f"accent cases: {len(ACCENT_CASES) - bad} of {len(ACCENT_CASES)} pass")
+            print(f"FAIL {raw!r}\n  got  {got!r}\n  want {want!r}", file=out)
+    if bad or not quiet:
+        print(f"accent cases: {len(ACCENT_CASES) - bad} of {len(ACCENT_CASES)} pass", file=out)
     if bad:
         sys.exit(1)
 
@@ -137,6 +147,21 @@ def norm(s: str) -> str:
 
 def slug(s: str) -> str:
     return norm(s).replace(" and ", " ").replace(" ", "-")
+
+
+def nfc(s: str) -> str:
+    return unicodedata.normalize("NFC", s)
+
+
+def name_fixed(stem: str) -> str:
+    """The display name: the file name without extension, accents repaired, spaces collapsed."""
+    return re.sub(r"\s+", " ", fix_accents(nfc(stem))).strip()
+
+
+def pack_of(path: Path, root: Path) -> str | None:
+    """The folder under 'Rekordbox library' or 'New, not in Rekordbox' a file sits in, if any."""
+    parts = [fix_accents(p) for p in path.relative_to(root).parts[:-1]]
+    return parts[1] if root == ROOTS[0] and len(parts) > 1 else None
 
 
 # ---------------------------------------------------------------- model pass files
@@ -328,13 +353,9 @@ class Reader:
     # -- one file
     def read(self, path: Path, root: Path, tags: dict) -> dict:
         rel = path.relative_to(root)
-        stem = unicodedata.normalize("NFC", path.stem)
+        stem = nfc(path.stem)
         fixed = fix_accents(stem)
-        parts = [fix_accents(p) for p in rel.parts[:-1]]
-        if root == ROOTS[0]:
-            pack = parts[1] if len(parts) > 1 else None
-        else:
-            pack = None
+        pack = pack_of(path, root)
         artist_hint = " ".join(tags.get(k, "") for k in ("artist", "albumartist"))
 
         kind_words, maker_names, quoted = [], [], []
@@ -467,7 +488,7 @@ class Reader:
             reviews.append("title only: which song this is, is unknown" if len(song_ids) == 1
                            else "a song in it has no known artist")
         v = {
-            "path": str(path), "name_fixed": re.sub(r"\s+", " ", fixed).strip(), "kind": kind,
+            "path": str(path), "name_fixed": name_fixed(path.stem), "kind": kind,
             "made_by": made_by, "song_ids": song_ids, "bpm_in_name": bpm, "pack": pack,
             "confidence": confidence, "review": ". ".join(dict.fromkeys(reviews)) or None,
         }
@@ -537,26 +558,110 @@ def write_if_changed(path: Path, text: str) -> bool:
     return True
 
 
+# ---------------------------------------------------------------- twins
+
+TWIN_PACKS = ("Lucas Cash Remixes", "compressed")
+TWIN_FIELDS = ("kind", "made_by", "song_ids", "confidence", "review")
+
+
+def twin_key(name: str) -> str:
+    return norm(name).replace(" and ", " ")
+
+
+def take_twins(versions: list[dict], sources: list[dict]) -> None:
+    """A file named like one of Lucas Cash's exports takes that export's reading.
+
+    sources are rules-pass readings in path order; the first one in a twin pack wins. Runs before
+    the overrides, so each file still gets its own override afterwards.
+    """
+    best: dict[str, dict] = {}
+    for v in sources:
+        if v["pack"] in TWIN_PACKS:
+            best.setdefault(twin_key(v["name_fixed"]), v)
+    for v in versions:
+        src = best.get(twin_key(v["name_fixed"]))
+        if src is not None and src is not v:
+            for k in TWIN_FIELDS:
+                v[k] = src[k]
+
+
+# ---------------------------------------------------------------- one file
+
+def root_of(path: Path, given: Path | None = None) -> Path:
+    for root in ROOTS:
+        if path.is_relative_to(root):
+            return root
+    return given if given is not None and path.is_relative_to(given) else path.parent
+
+
+def read_file(r: Reader, path: Path, root: Path | None = None,
+              files: list[tuple[Path, Path]] | None = None) -> dict:
+    """One file, read exactly as the full run reads it: rules, twin rule, then its override.
+
+    files is the library listing (audio_files()); pass it when reading many files in a row.
+    """
+    path = Path(os.path.abspath(os.path.expanduser(path)))
+    files = audio_files() if files is None else files
+    v = r.read(path, root_of(path, root), read_tags(path))
+    key, me = twin_key(v["name_fixed"]), nfc(str(path))
+    sources = [v if nfc(str(p)) == me else r.read(p, rt, read_tags(p))
+               for p, rt in files if twin_key(name_fixed(p.stem)) == key]
+    take_twins([v], sources)
+    v = r.apply_override(v)
+    # The path as the full run writes it: spelled as on disk (some names there are decomposed, NFD).
+    v["path"] = next((str(p) for p, _ in files if nfc(str(p)) == me), str(path))
+    return v
+
+
+def known_song_ids() -> set[str]:
+    out = OUT_DIR / "versions.json"
+    if not out.exists():
+        return set()
+    try:
+        return {s["id"] for s in json.loads(out.read_text()).get("songs", [])}
+    except (json.JSONDecodeError, KeyError, TypeError):
+        return set()
+
+
+def read_files_cli(paths: list[str], root: str | None) -> int:
+    """--file: one JSON line per file on stdout, nothing written anywhere."""
+    self_test(quiet=True)
+    r = Reader()
+    known = known_song_ids()
+    files = audio_files()
+    base = Path(os.path.abspath(os.path.expanduser(root))) if root else None
+    status = 0
+    for arg in paths:
+        p = Path(os.path.abspath(os.path.expanduser(arg)))
+        try:
+            if not p.is_file():
+                raise FileNotFoundError("no such file")
+            if p.suffix.lower() not in AUDIO:
+                raise ValueError(f"not a music file ({p.suffix or 'no extension'})")
+            v = read_file(r, p, base, files)
+            new = [r.songs.get(i) or r.provisional[i] for i in v["song_ids"] if i not in known]
+            line = {"version": v, "new_songs": new}
+        except Exception as e:  # one bad file does not stop the rest
+            line, status = {"path": nfc(str(p)), "error": f"{type(e).__name__}: {e}"}, 1
+        print(json.dumps(line, ensure_ascii=False), flush=True)
+    return status
+
+
 def main() -> None:
-    if "--test" in sys.argv:
+    ap = argparse.ArgumentParser(description="Read music file names into songs and versions.")
+    ap.add_argument("--test", action="store_true", help="accent repair cases only")
+    ap.add_argument("--file", action="append", metavar="PATH", help="read only this file, write nothing")
+    ap.add_argument("--root", metavar="DIR", help="with --file: music folder of a file outside the library")
+    a = ap.parse_args()
+    if a.test:
         self_test()
         return
+    if a.file:
+        sys.exit(read_files_cli(a.file, a.root))
     self_test()
     r = Reader()
     versions = [r.read(p, root, read_tags(p)) for p, root in audio_files()]
-
-    def twin_key(v: dict) -> str:
-        return norm(v["name_fixed"]).replace(" and ", " ")
-
-    best = {}
-    for v in versions:
-        if v["pack"] in ("Lucas Cash Remixes", "compressed"):
-            best.setdefault(twin_key(v), v)
-    for v in versions:
-        src = best.get(twin_key(v))
-        if src is not None and src is not v:
-            for k in ("kind", "made_by", "song_ids", "confidence", "review"):
-                v[k] = src[k]
+    take_twins(versions, versions)
     versions = [r.apply_override(v) for v in versions]
 
     used = {i for v in versions for i in v["song_ids"]}

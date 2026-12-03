@@ -43,8 +43,12 @@ def _cmd_import(args) -> int:
         lib = rekordbox.read_masterdb(copy)
     conn = connect(args.db)
     roots = [Path(r) for r in args.root] if args.root else paths.MUSIC_ROOTS
+    # A plain import folds in the inbox's new songs; the inbox's own run passes its merged files
+    # with --names and --positions, which already hold them.
+    plain = args.names == str(paths.NAMES_FILE) and args.positions == str(paths.POSITIONS_FILE)
+    inbox_dir = None if args.no_inbox else (Path(args.inbox) if args.inbox else (paths.INBOX_DIR if plain else None))
     report = importer.run(conn, roots=roots, names_path=Path(args.names), move_log_path=Path(args.move_log),
-                          rekordbox=lib, positions_path=Path(args.positions))
+                          rekordbox=lib, positions_path=Path(args.positions), inbox_dir=inbox_dir)
     d = report.as_dict()
     if args.json:
         print(json.dumps(d, indent=2, ensure_ascii=False, default=str))
@@ -62,12 +66,36 @@ def _cmd_import(args) -> int:
         print(f"  unmatched: {len(d['rekordbox_unmatched'])}; two tracks on one file: {len(d['rekordbox_shared_files'])}")
         print(f"  cues {d['cues']}, playlists {d['playlists']}, plays added {d['plays_added']}")
     print(f"corrections applied: {d['corrections_applied']}")
+    ib = d["inbox"]
+    if ib.get("dir"):
+        print(f"inbox: {ib['versions_added']} new files, {ib['songs_added']} new songs, {ib['positions_added']} spots "
+              f"from {ib['dir']}; {ib['already_owned']} files the names file now lists itself")
     pos = d["positions"]
     if pos.get("file"):
         print(f"positions: {pos['written']} written, {pos['kept_his']} of his kept, "
               f"{pos['unknown_songs']} for unknown songs, {len(pos['problems'])} problems")
     else:
         print("positions: no layout file yet")
+    return 0
+
+
+def _cmd_export(args) -> int:
+    from . import rekordbox_export
+    from .db import connect
+
+    conn = connect(args.db)
+    out = Path(args.out) if args.out else rekordbox_export.default_path(paths.REKORDBOX_COPY_DIR / "export")
+    rep = rekordbox_export.write(conn, out)
+    print(rep.path)
+    print(f"{rep.tracks} tracks, {rep.playlists} playlists in the {rekordbox_export.FOLDER!r} folder, "
+          f"{rep.hot_cues} new hot cues, {rep.memory_cues} memory cues, {rep.rekordbox_cues_kept} of Rekordbox's own cues kept")
+    for w in rep.warnings:
+        print(f"WARNING: {w}")
+    for s in rep.skipped[:20]:
+        print(f"skipped: {s}")
+    if len(rep.skipped) > 20:
+        print(f"... {len(rep.skipped) - 20} more skipped")
+    print("Nothing was loaded into Rekordbox. Load it yourself: Preferences > Advanced > Database > rekordbox xml.")
     return 0
 
 
@@ -111,6 +139,8 @@ def main(argv: list[str] | None = None) -> int:
     i.add_argument("--move-log", default=str(paths.MOVE_LOG))
     i.add_argument("--positions", default=str(paths.POSITIONS_FILE), help="map layout to load into placement")
     i.add_argument("--root", action="append", help="music folder to scan (repeatable)")
+    i.add_argument("--inbox", help="the inbox's staging folder (default: data/inbox on a plain import)")
+    i.add_argument("--no-inbox", action="store_true", help="leave the inbox's new songs out")
     i.add_argument("--json", action="store_true", help="print the full report as JSON")
     i.set_defaults(fn=_cmd_import)
 
@@ -118,6 +148,10 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--host", default="0.0.0.0")
     s.add_argument("--port", type=int, default=8421)
     s.set_defaults(fn=_cmd_serve)
+
+    e = sub.add_parser("export-rekordbox", help="write sets and recipe hot cues to an XML for Rekordbox")
+    e.add_argument("--out", help="default data/rekordbox/export/another-round-<date>.xml")
+    e.set_defaults(fn=_cmd_export)
 
     r = sub.add_parser("report", help="Rekordbox tracks with no file found")
     r.set_defaults(fn=_cmd_report)

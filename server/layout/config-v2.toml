@@ -1,0 +1,96 @@
+# Map layout v2 (Rafa, 2026-12-02 night). v1 (config.toml) is untouched; run v2 with place.py --v2.
+#
+# The genre list is open. To add a genre: add a line below, then run score_v2.py (it re-scores only
+# the genre axis of every song and file; every other axis stays) and place.py --v2 --full.
+
+model = "map-layout/2"
+pins_from_library_db = false     # his drags in the app are in v1's space; v2 keeps its own pins
+
+# Every genre a song or file can lean toward. "about" is what the scorer is told.
+# english_only: a genre that is English by definition, left out of the Spanish-only map.
+genres = [
+  { id = "reggaeton",   name = "Reggaeton",   about = "reggaeton and Latin urban, old school (2000s) to new school (2020s)" },
+  { id = "trap",        name = "Trap",        about = "Latin trap and drill" },
+  { id = "merengueton", name = "Merengueton", about = "merengue fused with reggaeton (Chino y Nacho, Joey Montana) and urban mambo" },
+  { id = "merengue",    name = "Merengue",    about = "merengue, including merengue de calle and mambo" },
+  { id = "bachata",     name = "Bachata",     about = "bachata, traditional or urban" },
+  { id = "salsa",       name = "Salsa",       about = "salsa" },
+  { id = "edm",         name = "EDM/House",   about = "electronic dance music and house, whatever the language" },
+  { id = "gringada",    name = "Gringada",    about = "English-language pop, hip-hop and throwbacks that are not EDM", english_only = true },
+  { id = "pop",         name = "Pop",         about = "Spanish-language pop (Aitana, Morat, Quevedo's poppiest)" },
+]
+
+# The order around the wheel. Empty: the data chooses it, as the shortest loop through the genres'
+# centres in the full song space, so similar genres sit side by side. List ids here to override.
+order = []
+hue_start = 200                  # colors follow the wheel order, evenly around the color wheel
+
+[files]                          # v2 writes only its own files, never v1's
+scores        = "data/layout/song-scores-v2.json"
+positions     = "data/layout/positions-v2.json"
+neighbours    = "data/layout/neighbours-v2.json"
+preview       = "data/layout/preview-v2.html"
+positions_es  = "data/layout/positions-v2-es.json"
+preview_es    = "data/layout/preview-v2-es.html"
+
+[english]
+# English is its own world: the Spanish-only map leaves out songs and files at least this English.
+cutoff = 0.5
+
+[versions]
+pull = 0.5                       # a file's dot leans this share of the way from its song toward where it truly sits
+reach = 3.0                      # ...but stays within this many dot gaps of its song (a mashup: between its songs)
+neighbours = 5                   # "where it truly sits": among its 5 nearest songs in the full space
+hide_within = 0.5                # a file closer than this many dot gaps to its song is not drawn apart
+
+[river]
+# Reggaeton is a band along the wheel, oldest songs at one end and newest at the other. Its new end
+# faces the genre the data puts next to the newer songs (see order, above).
+genre        = "reggaeton"
+mid_angle    = 0.0       # where the river's middle sits, in radians: 0 = the right side of the map
+half_width   = 0.36
+gap_angle    = 0.06
+first_year   = 2002
+last_year    = 2024
+by_rank      = 0.75
+slack        = 0.06
+neighbours_for_year = 7
+era_marks    = [2005, 2010, 2015, 2020]
+old_label    = "Old school"
+
+[era_direction]
+gringada = 0.55                  # newer songs toward the next genre clockwise; 0 turns it off
+edm = 0.55
+
+[genre_affinity]
+# "data": how alike two genres are comes from how often songs and files mix them. Or list pairs by hand.
+from = "data"
+
+[distance]
+# How unlike two songs are, from 0 (same) to 1. A weighted mean of these parts.
+genre   = 0.36
+era     = 0.27
+english = 0.10
+bpm     = 0.11
+energy  = 0.07
+mood    = 0.05
+scene   = 0.04
+era_years = 15
+bpm_span  = 25
+artist_pull = 0.80
+
+[map]
+margin        = 0.06       # room for the river's labels
+bubble_fill   = 0.90
+min_songs     = 8
+max_bubble    = 0.80
+between_min   = 0.35
+min_gap       = 0.022
+
+[solver]
+home_pull     = 0.15
+inner_spread  = 4.0
+iterations    = 400
+new_song_iterations = 80
+neighbors     = 5
+home_blend    = 0.30
