@@ -1,10 +1,13 @@
-# DJ transition map, for Claude sessions in this repo
+# Another Round, for Claude sessions in this repo
 
 A tablet companion to Rekordbox for Rafa's Latin DJ sets: a 2D map of every song he owns, a line
 between two songs when one goes well into the other, step-by-step transition recipes for his
 controller, and a play mode, the map growing out of the playing song, that knows what he already played. Personal tool first.
-"DJ transition map" and `dj-map` are placeholder names. Started 2026-12-02 as startup idea 9
-(`~/cbs/startup-ideas/IDEAS.md`).
+Working name **Another Round** (Rafa, 2026-12-02, "for now"): Sech and Darell's "Otro Trago"
+translated into English the way the remixer Boyd titles his remixes. It is in English because the
+repo is part of his recruiting portfolio. The GitHub repo was renamed to `another-round` the same
+day; the local folder stays `~/code/dj-map` for now, and the server package keeps the name `djmap`.
+Started 2026-12-02 as startup idea 9 (`~/cbs/startup-ideas/IDEAS.md`).
 
 **State (2026-12-02): phase 1 started.** The motion sketch of both screens is in
 `apps/web/sketch/` (plain HTML, CSS and JavaScript, no build step), waiting on his yes. Run it with
@@ -96,7 +99,7 @@ him". Treat those as defaults, not as decided.
 - **SoundCloud:** fetch only what a creator offers for download. No stream ripping (stated to Rafa
   2026-12-02; his to overrule).
 - **Glanceable in play mode:** big text, few words, no typing, readable in a dark room.
-- **The repo is public** (2026-12-02): `github.com/rafael-sanchezf/dj-map`, part of his coding
+- **The repo is public** (2026-12-02): `github.com/rafael-sanchezf/another-round`, part of his coding
   portfolio. Commit and push only when he asks. Before any commit, nothing personal goes in: no
   keys or tokens, no files from his disk named as they sit there (`server/names/overrides.txt` is
   git-ignored for that reason), no album art, and test fixtures stay hand-written fakes.

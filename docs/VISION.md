@@ -1,4 +1,4 @@
-# DJ transition map: product vision
+# Another Round: product vision
 
 Draft of 2026-12-02, written by Claude from what Rafa said that day. His to correct. Idea 9 in
 `~/cbs/startup-ideas/IDEAS.md`; the build plan is `ROADMAP.md` at the repo root.

@@ -1,4 +1,4 @@
-# DJ transition map
+# Another Round
 
 A tablet companion to Rekordbox for Latin and open-format DJ sets. It shows every song you own on
 a map, draws a line between two songs when one goes well into the other, and keeps the steps for
@@ -9,7 +9,8 @@ marked.
 It plays no audio and never edits the Rekordbox library. Rekordbox keeps the laptop screen; this
 runs in the browser of an iPad (or phone) on the same wifi, served from the Mac.
 
-Working name. A personal tool first, built for a Pioneer DDJ-FLX4 and Rekordbox 7.
+The name is "Otro Trago" by Sech and Darell, translated into English. A personal tool first, built
+for a Pioneer DDJ-FLX4 and Rekordbox 7.
 
 ## Status
 

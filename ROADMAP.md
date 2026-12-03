@@ -1,4 +1,4 @@
-# DJ transition map: roadmap
+# Another Round: roadmap
 
 Draft of 2026-12-02, replacing the five-step plan of the same day. Rafa said go and left the
 calls to Claude, to push back as needed; every call Claude made is listed under "Calls made for
@@ -209,7 +209,10 @@ allowed route covers most of what he wants. His to push back on.
 4. It is a page the Mac serves, not an app installed on the tablet.
 5. SoundCloud downloads only where the creator offers one.
 6. Gear before crate (phase 3 before 4).
-7. The repo is `~/code/dj-map`, created 2026-12-02; the name is a placeholder.
+7. The repo is `~/code/dj-map`, created 2026-12-02. Rafa named the product **Another Round** the
+   same day, "for now": "Otro Trago" (Sech, Darell) in English, the way Boyd titles his remixes.
+   The GitHub repo was renamed to `another-round` the same day; the local folder stays `dj-map`
+   for now.
 8. ~~The map is arranged by hand; the app suggests no positions.~~ Replaced by Rafa 2026-12-02:
    the app places songs by relatedness (artist, year, BPM; an embedding once it lands) and his
    drags win. It still suggests no lines in phases 1 and 2.
@@ -220,7 +223,7 @@ allowed route covers most of what he wants. His to push back on.
 10. On the map, outside play mode, the lines are still.
 11. File names with broken accents (94 files, such as "Me Reh£so" and "Luigi Beltr†n") are shown
     fixed in the app; the files keep their names so Rekordbox does not lose them.
-14. Public on GitHub (Rafa's call, 2026-12-02, for his portfolio): `rafael-sanchezf/dj-map`. In:
+14. Public on GitHub (Rafa's call, 2026-12-02, for his portfolio): `rafael-sanchezf/another-round`. In:
     code, docs, tests, the song list and remixer spellings. Out: everything in `data/`, and
     `server/names/overrides.txt`, which quotes his file names as they sit on disk. No license
     file yet, so all rights are reserved until he picks one.
