@@ -1,0 +1,34 @@
+# This repo is public. His library, exports, play logs and any audio: never committed.
+data/
+*.mp3
+*.m4a
+*.wav
+*.aiff
+*.aif
+*.flac
+*.ogg
+*.opus
+*.aac
+rekordbox.xml
+!server/tests/fixtures/rekordbox.xml
+ANLZ*.DAT
+ANLZ*.EXT
+ANLZ*.2EX
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# file names exactly as they sit on his disk, with notes on where each came from
+server/names/overrides.txt
+
+.env
+.env.*
+.claude/settings.local.json
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+dist/
+.DS_Store

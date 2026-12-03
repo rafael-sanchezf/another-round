@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DJ map">
+  <meta name="theme-color" content="#07070b">
+  <title>DJ map sketch</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="map">
+  <canvas id="fx"></canvas>
+
+  <section id="map" class="screen">
+    <div id="world"></div>
+    <header class="topbar"><span></span><div class="note" id="map-count"></div></header>
+    <aside id="sheet" hidden></aside>
+  </section>
+
+  <section id="play" class="screen">
+    <div id="stage"></div>
+    <header class="topbar"><span></span><div class="note">Sketch · fixed tempo</div></header>
+  </section>
+
+  <section id="song" class="screen">
+    <div class="scroll"></div>
+  </section>
+
+  <nav id="nav">
+    <button data-mode="map">Map</button>
+    <button data-mode="play">Play</button>
+    <button data-mode="song">Song</button>
+  </nav>
+
+  <div id="search">
+    <input type="search" placeholder="Search songs or artists" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+    <div id="results" hidden></div>
+  </div>
+
+  <div id="probe"></div>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

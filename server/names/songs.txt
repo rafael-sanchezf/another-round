@@ -1,0 +1,469 @@
+# Every song (composition) in Rafa's files. Model pass, Claude, 2026-12-02. All guesses from memory.
+# title | artists, main first | style confidence | year confidence | other spellings ; separated
+# style: open (open format), trap, new (new school), reggaeton, old (old school), salsa, merengue
+# confidence: h high, m medium, l low. A year of ? means no guess.
+# The id is a slug of the title and the main artist: change either and the id changes.
+# Official remixes (Sola Remix, La Jeepeta Remix) are filed under the original song.
+#
+# --- open format: English, EDM, house, Spanish pop
+Animals | Martin Garrix | open h | 2013 h |
+Antidote | Swedish House Mafia, Knife Party | open h | 2011 h |
+Baby | Justin Bieber, Ludacris | open h | 2010 h |
+Boom Boom Pow | Black Eyed Peas | open h | 2009 h |
+Can't Hold Us | Macklemore & Ryan Lewis, Ray Dalton | open h | 2011 m | Cant Hold Up; Can't Hold Up
+Club Can't Handle Me | Flo Rida, David Guetta | open h | 2010 h |
+Do It To It | ACRAZE, Cherish | open h | 2021 h |
+Don't You Worry Child | Swedish House Mafia, John Martin | open h | 2012 h |
+Dynamite | Taio Cruz | open h | 2010 h |
+Empire State Of Mind | Jay-Z, Alicia Keys | open h | 2009 h |
+Feel So Close | Calvin Harris | open h | 2011 h |
+Feel This Moment | Pitbull, Christina Aguilera | open h | 2013 h |
+Five Hours | Deorro | open h | 2014 h |
+Flowers | Miley Cyrus | open h | 2023 h |
+Gimme! Gimme! Gimme! | ABBA | open h | 1979 h | Gimme Gimme; Gimme! Gimme!
+Give Me Everything | Pitbull, Ne-Yo, Afrojack, Nayer | open h | 2011 h | Give Me Everyhting
+Gyal You A Party Animal | Charly Black | open m | 2014 m |
+Hangover | Taio Cruz, Flo Rida | open h | 2011 h |
+Headlights | Robin Schulz, Ilsey | open h | 2015 h |
+Heartbreak Anthem | Galantis, David Guetta, Little Mix | open h | 2021 h |
+I Could Be The One | Avicii, Nicky Romero | open h | 2012 h |
+I Gotta Feeling | Black Eyed Peas | open h | 2009 h |
+I Need Your Love | Calvin Harris, Ellie Goulding | open h | 2012 h |
+I'm Good (Blue) | David Guetta, Bebe Rexha | open h | 2022 h | I'm Good; Blue
+If I Lose Myself | OneRepublic, Alesso | open h | 2013 h |
+Industry Baby | Lil Nas X, Jack Harlow | open h | 2021 h |
+Intoxicated | Martin Solveig, GTA | open h | 2015 h |
+Kick Out The Epic Motherfucker | Dada Life | open h | 2010 m | Kick Out The Epic Motherf**ker
+Let Me Blow Ya Mind | Eve, Gwen Stefani | open h | 2001 h |
+Levels | Avicii | open h | 2011 h | Levels 2021
+Love Me Again | John Newman | open h | 2013 h |
+Love The Way You Lie | Eminem, Rihanna | open h | 2010 h |
+Massive | Drake | open h | 2022 h |
+Me Provocas | Dynoro, Fumaratto | open h | 2018 m |
+Memories | David Guetta, Kid Cudi | open h | 2010 h |
+Midnight City | M83 | open h | 2011 h | M83
+Million Voices | Otto Knows | open h | 2012 h | Millions Voices
+More Than Friends | James Hype, Kelli-Leigh | open h | 2017 h |
+More Than You Know | Axwell & Ingrosso | open h | 2017 h |
+On My Mind | Diplo, SIDEPIECE | open h | 2020 h |
+One More Time | Daft Punk | open h | 2000 h |
+Paradise | Meduza, Dermot Kennedy | open h | 2020 h |
+Party Rock Anthem | LMFAO, Lauren Bennett, GoonRock | open h | 2011 h | Party Rock
+Play Hard | David Guetta, Ne-Yo, Akon | open h | 2012 h |
+Pursuit Of Happiness | Kid Cudi, MGMT, Ratatat | open h | 2009 h | Pursuit of; Pursuit
+Replay | Iyaz | open h | 2009 h |
+Right Round | Flo Rida, Kesha | open h | 2009 h |
+Roses | SAINt JHN | open h | 2019 h |
+S&M | Rihanna | open h | 2010 h | S and M
+Save The World | Swedish House Mafia | open h | 2011 h |
+Stereo Hearts | Gym Class Heroes, Adam Levine | open h | 2011 h |
+Starlight (Could You Be Mine) | Don Diablo, Martin Garrix | open m | 2016 l | Starlight
+Starships | Nicki Minaj | open h | 2012 h |
+Summertime Sadness | Lana Del Rey | open h | 2012 h |
+T-Shirt | Migos | open h | 2017 h | T Shirt
+That Power | will.i.am, Justin Bieber | open h | 2013 h |
+The Next Episode | Dr. Dre, Snoop Dogg | open h | 1999 m |
+This Girl | Kungs, Cookin' On 3 Burners | open h | 2016 h |
+Timber | Pitbull, Kesha | open h | 2013 h |
+Titanium | David Guetta, Sia | open h | 2011 h |
+Toca Toca | Fly Project | open h | 2014 m |
+Turn Me On | Kevin Lyttle | open m | 2003 h |
+Under Control | Calvin Harris, Alesso, Hurts | open h | 2013 h |
+Wake Me Up | Avicii, Aloe Blacc | open h | 2013 h |
+We Found Love | Rihanna, Calvin Harris | open h | 2011 h |
+What Makes You Beautiful | One Direction | open h | 2011 h |
+Without You | Avicii, Sandro Cavazza | open h | 2017 h |
+Years | Alesso, Matthew Koma | open h | 2012 h |
+Activ8 | Shaun Frank | open m | ? l | Activ8 (Come With Me)
+Holy House | Swacq | open m | ? l |
+Can't Look Away | Lucch | open l | ? l |
+I Want You | La Fuente | open l | ? l |
+Tunnel Vision | Brosheep | open l | ? l |
+Last Step | Adam Port | open l | ? l |
+Closer | Sonny Fodera | open l | ? l |
+Kidsos | Sebastian Ingrosso | open l | ? l |
+WOW | Tiësto | open l | ? l | Wow
+Tchalalala | DJ Vielo, DJ Anilson, Camro | open l | 2022 l |
+# Spanish pop and rock, filed under open format
+Cómo Te Atreves | Morat | open m | 2016 m |
+Cuando Nadie Ve | Morat | open m | 2018 m |
+No Se Va | Morat | open m | 2019 m |
+Contando Lunares | Don Patricio, Cruz Cafuné | open m | 2019 m |
+De Música Ligera | Soda Stereo | open h | 1990 h | De Musica Ligera
+Demasiadas Mujeres | C. Tangana | open m | 2020 m |
+Disfruto | Carla Morrison | open m | 2012 m |
+Mon Amour | Zzoilo, Aitana | open m | 2021 m |
+Ojos Marrones | Lasso | open m | 2022 m |
+Quédate En Silencio | RBD | open m | 2006 m |
+Rebelde | RBD | open m | 2004 h |
+Sálvame | RBD | open m | 2004 h |
+Si No Estás | Iñigo Quintero | open m | 2022 m | Si No Estas
+Tacones Rojos | Sebastián Yatra | open m | 2021 h |
+Tú Me Dejaste De Querer | C. Tangana, Niño de Elche, La Húngara | open m | 2020 h |
+Yo Te Esperaré | Cali y El Dandee | open m | 2012 m |
+Antes De Morirme | C. Tangana, Rosalía | open m | 2016 m |
+Ella No Sigue Modas | Juan Magán, Don Omar | open m | 2014 m |
+Verano Azul | Juan Magán | open l | 2009 l |
+Mal De Amores | Juan Magán | open l | ? l |
+Bzrp Music Sessions #53 | Shakira, Bizarrap | open m | 2023 h | Music Sessions 53; Bzrp 53; Music Session 53
+Botella Tras Botella | Gera MX, Christian Nodal | open l | 2021 m |
+#
+Me Voy A Tomar La Noche | Los Claxons | open l | ? l |
+Perdóname | Deorro, DyCy | open h | 2014 m | Perdoname
+#
+# --- trap
+Ahora Qué | Quevedo, Linton | trap m | 2023 h | Ahora Que
+Anuel AA Bzrp Music Sessions #46 | Anuel AA, Bizarrap | trap m | 2021 l | Bzrp Music Sessions 46; Anuel AA Bzrp Music Sessions 46; Bzrp 46
+Estamos Bien | Bad Bunny | trap m | 2018 h |
+La Jeepeta | Nio García, Anuel AA, Myke Towers, Brray, Juanka | trap m | 2020 h | Jeepeta
+Ley Seca | Jhay Cortez, Anuel AA | trap m | 2020 h |
+Loca | Khea, Duki, Cazzu | trap h | 2017 h |
+Otra Noche En Miami | Bad Bunny | trap m | 2018 h |
+Soy Peor | Bad Bunny | trap h | 2016 h |
+Ultra Solo | Polimá Westcoast, Pailita | trap m | 2021 m | Ultra Solo RMX
+Dictadura | Anuel AA | trap l | 2021 l |
+Jalapeño | Amenazzy, Myke Towers | trap l | ? l |
+Salvaje | RVFV, Kaydy Cain | trap l | ? l |
+#
+# --- new school (2021 on)
+A Tu Merced | Bad Bunny | reggaeton h | 2020 h |
+Agosto | Bad Bunny | new h | 2022 h |
+AM | Nio García, J Balvin, Bad Bunny | new m | 2021 h | Am
+Amanece | Anuel AA, Haze | new m | 2022 m |
+Andrea | Bad Bunny, Buscabulla | new h | 2022 h |
+APA | Mora, Quevedo | new m | 2022 l |
+Aquel Nap ZzZz | Rauw Alejandro | new h | 2021 h |
+Bzrp Music Sessions #48 | Tiago PZK, Bizarrap | new m | 2022 h | Bzrp 48; Music Session 48; Music Sessions 48
+Bzrp Music Sessions #52 | Quevedo, Bizarrap | new h | 2022 h | Bzrp 52; Music Session 52; Music Sessions 52; BZRP session 52; Quevedo BZRP Session; Quevedo BZRP 52; BZRP Session 52 Quevedo
+Bzrp Music Sessions #43 | Chucky73, Bizarrap | reggaeton l | 2021 l | Music Sessions 43; Bzrp 43; Music Session 43
+Bzrp Music Sessions #41 | Nicky Jam, Bizarrap | reggaeton l | 2021 l | Bzrp 41; El Biza La Solto
+Caile | Luar La L | new m | 2021 m |
+Castigo | Feid | new h | 2022 m |
+Cayó La Noche | La Pantera, Quevedo, Juseph, Cruz Cafuné, Abhir Hathi, Bejo, El IMA | new h | 2022 h | Cayo La Noche
+Chorrito Pa Las Ánimas | Feid | new h | 2022 h | Chorrito Pa Las Animas
+Coco Chanel | Eladio Carrión, Bad Bunny | new m | 2023 h |
+Columbia | Quevedo | new h | 2023 h |
+Cómo Dormiste? | Rels B | new l | 2023 l | Como Dormiste
+Delincuente | Tokischa, Anuel AA, Ñengo Flow | new m | 2022 m |
+Desesperados | Rauw Alejandro, Chencho Corleone | new h | 2021 h |
+Después De La Playa | Bad Bunny | new h | 2022 h |
+Despechá | Rosalía | new h | 2022 h | Despecha
+Discoteka | Lola Indigo, Maria Becerra | new m | 2022 m |
+Domingo De Bote | Mora | new l | 2021 l |
+Efecto | Bad Bunny | new h | 2022 h |
+El Apagón | Bad Bunny | new h | 2022 h |
+El Cielo | Feid, Myke Towers, Sky Rompiendo | new h | 2023 h |
+El Tonto | Lola Indigo, Quevedo | new m | 2023 m |
+En La De Ella | Jhayco, Feid, Sech | new h | 2022 h |
+Enchule | Rauw Alejandro | new m | 2021 m |
+Enséñame A Bailar | Bad Bunny | new h | 2022 h | Enseñame A Bailar
+Envolver | Anitta | new m | 2021 h |
+Eramos Dos | Quevedo | new h | 2023 h | Éramos Dos
+Experimento | Myke Towers | new m | 2021 m |
+Feliz Cumpleaños Ferxxo | Feid | new h | 2022 h | Feliz Cumpleaños
+Ferxxo 100 | Feid | new h | 2022 h |
+Ferxxo 81 | Feid | new l | 2022 l |
+Fiel | Los Legendarios, Wisin, Jhay Cortez | new m | 2021 h |
+Friki | Feid, Karol G | new l | 2021 l |
+Fumeteo | Feid, Mora, Eladio Carrión, J Beren | new l | 2021 l |
+Gatita | Bellakath | new m | 2022 m |
+Gatúbela | Karol G, Maldy | new h | 2022 h |
+Hey Mor | Ozuna, Feid | new h | 2022 h |
+In Da Getto | J Balvin, Skrillex | open m | 2021 h |
+Jordan | Ryan Castro | new m | 2022 m |
+La Curiosidad | Jay Wheeler, DJ Nelson, Myke Towers | reggaeton h | 2020 h |
+La Inocente | Mora, Feid | new h | 2022 h |
+La Jumpa | Arcángel, Bad Bunny | new h | 2022 h |
+La Nota | Manuel Turizo, Rauw Alejandro, Myke Towers | new m | 2021 h |
+La Neverita | Bad Bunny | new h | 2022 h | Neverita
+La Pasamos Cxbrxn | Feid | new l | 2022 l | La Pasamos Cabron
+Lisboa | Quevedo | new l | 2023 l |
+Lo Siento BB:/ | Tainy, Bad Bunny, Julieta Venegas | new m | 2021 h | Lo Siento BB
+Lokera | Rauw Alejandro, Lyanno, Brray | new h | 2022 h |
+Loco | Justin Quiles, Chimbala, Zion & Lennox | new m | 2021 m |
+Los Del Espacio | LIT killah, Duki, Emilia, Tiago PZK, FMK, Rusherking, Maria Becerra, Big One | new m | 2023 h |
+Me Porto Bonito | Bad Bunny, Chencho Corleone | new h | 2022 h |
+Medallo | Blessd, Justin Quiles, Lenny Tavárez | new m | 2021 m |
+Memorias | Mora, Jhay Cortez | new h | 2022 h |
+Miénteme | Tini, Maria Becerra | new m | 2022 h | Mienteme
+Mónaco | Bad Bunny | new h | 2023 h | Monaco
+Moscow Mule | Bad Bunny | new h | 2022 h |
+Normal | Feid | new h | 2022 h |
+Nostálgico | Rvssian, Rauw Alejandro, Chris Brown | new m | 2021 m | Nostalgico
+Ojitos Lindos | Bad Bunny, Bomba Estéreo | new h | 2022 h |
+Pantysito | Feid, Alejo, Robi | new h | 2022 m |
+Party | Bad Bunny, Rauw Alejandro | new h | 2022 h |
+Pepas | Farruko | new m | 2021 h |
+Pikete | Nicky Jam, El Alfa | new l | 2021 l |
+Playa Del Inglés | Quevedo, Myke Towers | new h | 2022 h | Playa Del Ingles
+Poblado | J Balvin, Karol G, Nicky Jam, Crissin, Totoy El Frío, Natan & Shander | new m | 2021 h |
+Polaris | Saiko | new m | 2023 m |
+Prohibidox | Feid | new h | 2022 h |
+Provenza | Karol G | new h | 2022 h |
+Punto 40 | Rauw Alejandro, Baby Rasta | new h | 2022 h |
+Punto G | Quevedo | new h | 2022 h |
+Qué Más Pues? | J Balvin, Maria Becerra | new m | 2021 h | Que Mas Pues
+Salir Con Vida | Morat, Feid | new m | 2023 m |
+Sin Señal | Quevedo, Ovy On The Drums | new h | 2022 h |
+Si Te La Encuentras Por Ahí | Feid | new h | 2022 h |
+Tarot | Bad Bunny, Jhay Cortez | new h | 2022 h |
+Te Felicito | Shakira, Rauw Alejandro | new m | 2022 h |
+Te Mudaste | Bad Bunny | reggaeton h | 2020 h |
+Tití Me Preguntó | Bad Bunny | new h | 2022 h | Titi Me Pregunto
+Todo De Ti | Rauw Alejandro | new h | 2021 h |
+Una Noche En Medellín | Cris MJ | new h | 2022 h | Una Noche En Medellin
+Una Vez | Bad Bunny, Mora | new h | 2022 h |
+Saoko | Rosalía | new m | 2022 h |
+Unfollow | Feid | new l | 2022 l |
+Vacaxiones | Feid | new h | 2022 m |
+Vista Al Mar | Quevedo | new h | 2022 h |
+Volví | Aventura, Bad Bunny | new m | 2021 h | Volvi
+Wanda | Quevedo | new h | 2023 h |
+Yandel 150 | Yandel, Feid | new h | 2022 h |
+Yankee | Quevedo | new m | 2023 h |
+Yonaguni | Bad Bunny | new h | 2021 h |
+Zorra | Bad Gyal, Rauw Alejandro | new l | 2021 l |
+Dame | Quevedo, Omar Montes | new l | 2022 l |
+Mujerón | Ptazeta, Villano Antillano | new l | 2022 l | Mujeron
+Automático | Mariah Angeliq | new l | 2022 l | Automatico
+Loco Por Perrearte | De La Ghetto, Rauw Alejandro | new l | ? l |
+Mini Mini | KEVVO | new l | ? l |
+Pues Bomba | SAIK, J Beren | new l | 2022 l |
+Pues Bomba 2 | SAIK, Bengro, J Beren | new l | 2022 l |
+Makinón | Karol G, Mariah Angeliq | new m | 2021 h | Makinon
+Borraxxa | Manuel Turizo | new l | ? l |
+Jordan IV | Feid, Myke Towers | new l | ? l |
+Ayer | Luar La L | new l | ? l |
+Cómo Has Estau? | Mora | new l | ? l | Como Has Estau
+Mi Carta | Beéle | new l | 2023 l |
+Antidepresivos | Saiko | new l | 2023 l |
+Mírame | Blessd, Ovy On The Drums | new l | 2023 l | Mirame
+Foto En Panty | Sech | new l | ? l |
+La Cone | Quevedo, Mora | new l | ? l |
+7 | Quevedo | new l | 2023 l |
+#
+# --- reggaeton (about 2013 to 2020)
+Ahora Me Llama | Karol G, Bad Bunny | reggaeton h | 2017 h |
+Ay Dios Mío | Karol G | reggaeton h | 2020 h | Ay Dios Mio
+Ay Vamos | J Balvin | reggaeton h | 2014 h |
+Baila Baila Baila | Ozuna, Daddy Yankee, J Balvin, Farruko, Anuel AA | reggaeton h | 2019 h |
+Bandido | Myke Towers, Juhn | reggaeton l | 2020 m |
+Bichiyal | Bad Bunny, Yaviah | reggaeton h | 2020 h |
+Blanco | J Balvin | reggaeton h | 2019 h |
+Bonita | J Balvin, Jowell & Randy | reggaeton m | 2015 m |
+Callaíta | Bad Bunny, Tainy | reggaeton h | 2019 h | Callaita
+Candy | Plan B | reggaeton h | 2017 h |
+China | Anuel AA, Daddy Yankee, Karol G, Ozuna, J Balvin | reggaeton h | 2019 h |
+Culpables | Karol G, Anuel AA | reggaeton h | 2018 h |
+Dákiti | Bad Bunny, Jhay Cortez | reggaeton h | 2020 h | Dakiti
+Déjala Que Vuelva | Piso 21, Manuel Turizo | reggaeton h | 2017 h | Dejala Que Vuelva
+Diles | Bad Bunny, Ozuna, Farruko, Arcángel, Ñengo Flow | trap m | 2016 h |
+El Efecto | Rauw Alejandro, Chencho Corleone | reggaeton h | 2019 h |
+El Incomprendido | Farruko, Victor Cardenas, DJ Adoni | reggaeton m | 2019 l |
+El Perdón | Nicky Jam, Enrique Iglesias | reggaeton h | 2015 h | El Perdon
+Ella Quiere Beber | Anuel AA, Romeo Santos | reggaeton m | 2018 h | Quiere Beber
+Escápate Conmigo | Wisin, Ozuna | reggaeton h | 2017 h | Escapate Conmigo
+Fanática Sensual | Plan B | reggaeton m | 2014 m | Fanatica Sensual
+Fiebre | Bad Gyal | reggaeton m | 2019 m |
+Ginza | J Balvin | reggaeton h | 2015 h |
+Girl | Myke Towers | reggaeton m | 2020 m |
+Hasta El Amanecer | Nicky Jam | reggaeton h | 2016 h |
+Hasta Que Dios Diga | Anuel AA, Bad Bunny | reggaeton m | 2020 h |
+Ignorantes | Bad Bunny, Sech | reggaeton h | 2020 h |
+Jangueo | Alex Rose, Rafa Pabón | reggaeton m | 2019 m |
+La Cama | Lunay, Myke Towers, Ozuna, Chencho Corleone, Rauw Alejandro | reggaeton h | 2019 h |
+La Despedida | Daddy Yankee | old h | 2010 h |
+La Difícil | Bad Bunny | reggaeton h | 2020 h | La Dificil
+La Romana | Bad Bunny, El Alfa | reggaeton m | 2018 h |
+La Santa | Bad Bunny, Daddy Yankee | reggaeton h | 2020 h |
+La Temperatura | Maluma, Eli Palacios | reggaeton h | 2016 m |
+Me Acostumbré | Arcángel, Bad Bunny | reggaeton m | 2017 m | Me Acostumbre
+Me Rehúso | Danny Ocean | reggaeton h | 2016 h | Me Rehuso
+Mi Cuarto | Jerry Di | reggaeton m | 2021 m |
+Mi Gente | J Balvin, Willy William | reggaeton h | 2017 h |
+Mi Vecinita | Plan B | reggaeton m | 2014 l |
+Mocca | Lalo Ebratt, Trapical, J Balvin | reggaeton l | 2018 l |
+No Es Justo | J Balvin, Zion & Lennox | reggaeton h | 2015 h |
+No Me Acuerdo | Thalía, Natti Natasha | reggaeton h | 2018 h |
+No Me Conoce | Jhay Cortez, J Balvin, Bad Bunny | reggaeton h | 2019 h |
+911 | Sech | reggaeton m | 2021 m |
+Obsesionado | Farruko | reggaeton l | 2020 l |
+Otra Vez | Zion & Lennox, J Balvin | reggaeton h | 2016 h |
+Otro Trago | Sech, Darell | reggaeton h | 2019 h |
+Pareja Del Año | Sebastián Yatra, Myke Towers | reggaeton m | 2021 h | Pareja Del Ano
+Polvo | Nicky Jam, Myke Towers | reggaeton m | 2020 m |
+Porfa | Feid, Justin Quiles, J Balvin, Maluma, Nicky Jam, Sech | reggaeton h | 2020 h |
+Qué Calor | Major Lazer, J Balvin, El Alfa | open m | 2019 h | Que Calor
+Qué Pretendes | J Balvin, Bad Bunny | reggaeton h | 2019 h | Que Pretendes
+Reggaeton | J Balvin | reggaeton h | 2018 h |
+Reloj | Rauw Alejandro, Anuel AA | reggaeton m | 2019 m |
+Rojo | J Balvin | reggaeton h | 2020 h |
+Se Te Nota | Lele Pons, Guaynaa | reggaeton m | 2020 m |
+Secreto | Anuel AA, Karol G | reggaeton h | 2019 h |
+Si Ella Quisiera | Justin Quiles | reggaeton m | 2017 l |
+Si Estuviésemos Juntos | Bad Bunny | reggaeton h | 2018 h | Si Estuviesemos Juntos; Si Estiviesemos Juntos
+Si No Te Quiere | Ozuna | reggaeton m | 2017 m |
+Si Se Da | Myke Towers, Farruko | reggaeton h | 2019 h |
+Sola | Anuel AA | reggaeton m | 2016 h |
+Tattoo | Rauw Alejandro | reggaeton h | 2020 h |
+Te Pintaron Pajaritos | Yandar & Yostin, Andy Rivera | reggaeton m | 2016 m |
+Travesuras | Nicky Jam | reggaeton h | 2014 h |
+Tu Veneno | J Balvin | reggaeton h | 2020 h |
+Tusa | Karol G, Nicki Minaj | reggaeton h | 2019 h |
+Un Día (One Day) | J Balvin, Dua Lipa, Bad Bunny, Tainy | reggaeton m | 2020 h | Un Dia; Un Día
+Una Vaina Loca | Fuego | reggaeton h | 2015 h | Vaina Loca
+Verte Ir | DJ Luian, Mambo Kingz, Anuel AA, Darell, Nicky Jam, Brytiago | reggaeton m | 2018 m |
+Vete | Bad Bunny | reggaeton h | 2019 h |
+X (Equis) | Nicky Jam, J Balvin | reggaeton h | 2018 h | X
+6 AM | J Balvin, Farruko | reggaeton h | 2014 h |
+Se Menea | Don Omar, Nio García | reggaeton m | 2021 m |
+Quizás | Rich Music LTD, Sech, Dalex, Justin Quiles, Lenny Tavárez, Feid, Wisin, Zion | reggaeton m | 2019 h | Quizas
+Frikitona | Plan B | reggaeton h | 2014 m |
+Más De Una Cita | Zion & Lennox, Bad Bunny | reggaeton l | 2020 l | Mas De Una Cita
+Pierdo La Cabeza | Zion & Lennox | reggaeton l | 2020 l |
+Algo Mágico | Rauw Alejandro | reggaeton l | 2019 l | Algo Magico
+Brisa | Zion & Lennox, Danny Ocean | reggaeton l | ? l |
+Me Llueven | Bad Bunny, Poeta Callejero, Mark B | reggaeton l | ? l |
+Ponte Pa' Mí | Justin Quiles | reggaeton l | ? l | Ponte Pa Mi
+Egoísta | Justin Quiles | reggaeton l | ? l | Egoista
+Amor En Coma | Manuel Turizo, Maria Becerra | reggaeton l | 2022 l |
+Sorry Papi | Abra, Bad Bunny | reggaeton l | 2018 l |
+Toda | Alex Rose | reggaeton l | 2019 l |
+Quién Dijo Amigos | | reggaeton l | ? l | Quien Dijo Amigos
+Tak Tiki Tak | | reggaeton l | ? l |
+Hace Calor | Kaleb Di Masi | reggaeton l | ? l |
+Turreo Sessions #5 | Kaleb Di Masi, DJ Tao | reggaeton l | 2022 l | Turreo Sessions 5
+Mueve Esa Chapa Bandida | Jagual Muback, Also Ray | reggaeton l | 2022 l |
+Ahí Ahí Ahí | | reggaeton l | ? l | Ahi Ahi Ahi
+Betoven | Willboy Cooba | reggaeton l | ? l |
+Toco Toco To | | reggaeton l | ? l |
+Bombón | Daddy Yankee | reggaeton l | ? l | Bombon
+Mercedes Tintea | | reggaeton l | ? l |
+Alócate | | reggaeton l | ? l | Alocate
+More | Zion | reggaeton l | ? l |
+Tocarte Toa | | reggaeton l | ? l |
+Me Fui De Vacaciones | Bad Bunny | reggaeton l | ? l |
+Te Lo Tiro Pa' Que Bailes | Plan B | reggaeton l | ? l | Te Lo Tiro Pa Que Bailes
+Yo No Soy Tu Marido | | reggaeton l | ? l |
+3G | Jon Z, Don Chezina | reggaeton l | ? l |
+Traductor | | reggaeton l | 2022 l |
+A Mi Manera | Omy de Oro | reggaeton l | ? l |
+No Te Vayas | Yandel | reggaeton l | ? l |
+Piropo | Noriel | reggaeton l | ? l |
+Pum Pum | Farina, Ñengo Flow | reggaeton l | ? l |
+Po Encima | Arcángel | reggaeton l | ? l |
+Batman En Can Am | Bryant Myers | reggaeton l | ? l |
+Caliente | Darell | reggaeton l | ? l |
+Pelele | Morad | reggaeton l | ? l |
+Terremoto | Tribal Kush | reggaeton l | ? l |
+After Party | Alex Sensation | reggaeton l | ? l |
+Choca | Plan B | reggaeton l | ? l |
+Aprovecha | Daddy Yankee | old l | ? l |
+Prendió | RVFV | reggaeton l | ? l | Prendio
+Entre La Playa, Ella Y Yo | | reggaeton l | ? l | Entre La Playa Ella Y Yo
+Hasta Que Salga El Sol | | reggaeton l | ? l |
+Me Falta Algo | | reggaeton l | ? l |
+Casualidad | | reggaeton l | ? l |
+Moviendo Caderas | Yandel | old l | ? l |
+Tú Y Yo | Cano | reggaeton l | ? l | Tu Y Yo
+Mil Tequilas | | reggaeton l | ? l |
+Soliá | | reggaeton l | ? l | Solia
+Estrellita De Madrugada | Omega El Fuerte | merengue l | ? l |
+#
+# --- old school (2000s to about 2012)
+Algo Me Gusta De Ti | Wisin & Yandel, Chris Brown, T-Pain | old m | 2012 h |
+Baila Morena | Héctor & Tito | old m | 2002 l |
+Bandoleros | Don Omar, Tego Calderón | old h | 2005 h |
+Conteo | Don Omar | old h | 2006 m |
+Danza Kuduro | Don Omar, Lucenzo | old m | 2010 h |
+Dile | Don Omar | old h | 2003 h |
+Diva Virtual | Don Omar | old m | 2009 m |
+Ella Me Levantó | Daddy Yankee | old h | 2007 h | Ella Me Levanto
+Eso En 4 No Se Ve | J Álvarez, Ñengo Flow | old m | 2011 m | Eso En Cuatro No Se Ve
+Gasolina | Daddy Yankee | old h | 2004 h |
+Guaya Guaya | Don Omar | old l | 2010 l |
+Guaya | Daddy Yankee, Arcángel | old l | ? l |
+La Batidora | Don Omar | old m | 2005 l |
+La Señal | Daddy Yankee | old l | ? l |
+Limbo | Daddy Yankee | old m | 2012 h |
+Llamado De Emergencia | Daddy Yankee | old h | 2008 h |
+Llegamos A La Disco | Daddy Yankee, De La Ghetto, Ñengo Flow, Arcángel, Farruko | old m | 2013 l |
+Lo Que Pasó, Pasó | Daddy Yankee | old h | 2004 h | Lo Que Paso Paso; Lo Que Pasó Pasó
+Lovumba | Daddy Yankee | old m | 2012 h |
+Mayor Que Yo | Baby Ranks, Daddy Yankee, Tony Tun Tun, Wisin & Yandel, Héctor el Father | old h | 2005 h |
+Noche De Entierro | Daddy Yankee, Wisin & Yandel, Héctor el Father, Tony Tun Tun, Zion | old h | 2006 h |
+No Pasa De Moda | Tego Calderón | old l | ? l |
+Pásame La Botella | Mach & Daddy | old m | 2005 m | Pasame La Botella
+Problema | Daddy Yankee | old h | 2004 m | Problema (Lunytunes Version)
+Rompe | Daddy Yankee | old h | 2005 h |
+Rumbatón | Daddy Yankee | old h | 2004 h | Rumbaton
+Sábado Rebelde | Plan B | old m | 2010 m | Sabado Rebelde
+Salió El Sol | Don Omar | old h | 2009 h | Salio El Sol
+Una En Un Millón | Alexis & Fido | old h | 2009 m | Una En Un Millon
+Yo Quiero Bailar | Ivy Queen | old m | 2003 h |
+Yo Voy | Zion & Lennox, Daddy Yankee | old h | 2004 h |
+El Teléfono | Héctor el Father, Wisin & Yandel | old m | 2006 l | El Telefono
+Perdóname | La Factoría | old m | 2003 l | Perdoname
+El Matadero | Plan B | old l | ? l |
+#
+Te Necesito | | reggaeton l | ? l |
+#
+# --- Lucas Cash and Boyd files named by title only: what song each remixes is a guess
+23 Preguntas | | reggaeton l | ? l |
+250 | | reggaeton l | ? l |
+3 AM | | reggaeton l | ? l |
+3G Machine | | reggaeton l | ? l |
+Acaramelao | | reggaeton l | ? l |
+Amapolas | | reggaeton l | ? l |
+Bandida | Bandido, Rei | reggaeton l | ? l |
+Cómo Si No Importara | | reggaeton l | ? l | Como Si No Importara
+Cuerpo En Venta | | reggaeton l | ? l |
+De Mi Pa Ti | | reggaeton l | ? l |
+De Museo | | reggaeton l | ? l |
+Dembow | Yandel, Rauw Alejandro | reggaeton l | ? l |
+Dicen | | reggaeton l | ? l |
+Dime Que Sí | | reggaeton l | ? l | Dime Que Si
+El Caserío | | reggaeton l | ? l | El Caserio
+Emojis De Corazones | | reggaeton l | ? l |
+Eres Para Mí | | reggaeton l | ? l | Eres Para Mi
+Extrañándote (Sigo) | | reggaeton l | ? l | Extrañandote
+Fantasma | | reggaeton l | ? l |
+Formentera | | reggaeton l | ? l |
+Fuera Del Mercado | | reggaeton l | ? l |
+Hasta Abajo | | reggaeton l | ? l |
+Lejos Del Cielo | | reggaeton l | ? l | Lejosdelcielo
+Malbec | | reggaeton l | ? l |
+Maldita Foto | | reggaeton l | ? l |
+Me Enseñaste | | reggaeton l | ? l |
+Me Fijé | | reggaeton l | ? l | Me Fije
+Me Gustas Natural | | reggaeton l | ? l |
+Mi Error | | reggaeton l | ? l |
+Miami | | reggaeton l | ? l |
+Mis Días Sin Ti | | reggaeton l | ? l | Mis Dias Sin Ti
+Miss Lonely | | reggaeton l | ? l |
+Noche En L.A. | | reggaeton l | ? l | Noche En LA
+Nubes | | reggaeton l | ? l |
+Oh Mama | | reggaeton l | ? l |
+Piel De Cordero | | reggaeton l | ? l |
+Princesa | FMK, Big One | reggaeton l | ? l |
+Problemón | | reggaeton l | ? l | Problemon
+Sex & Love | | reggaeton l | ? l |
+Suelta | | reggaeton l | ? l |
+Tokyo | | reggaeton l | ? l |
+Tú | | reggaeton l | ? l | Tu
+Tú Me Has Dejado | | reggaeton l | ? l | Tu Me Has Dejado
+Un Viaje | | reggaeton l | ? l |
+Victoria | | reggaeton l | ? l |
+Another Time | Boyd | open l | ? l |
+Aquella Vez | Boyd | open l | ? l |
+Explicit | Boyd | open l | ? l |
+Heal Me | Boyd | open l | ? l |
+I Refuse | Boyd | open l | ? l |
+My Girl | Boyd | open l | ? l |
+Nunis | Boyd | open l | ? l |
+Offline | Boyd | open l | ? l |
+PM | Boyd | open l | ? l |
+Seasand | Boyd | open l | ? l |
+Soulmates | Boyd | open l | ? l |
+The Story | Boyd | open l | ? l |
+Amorfoda | Bad Bunny | trap m | 2018 h |

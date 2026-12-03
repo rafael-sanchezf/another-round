@@ -1,0 +1,26 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "sketch",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "apps/web/serve.py",
+        "8420"
+      ],
+      "port": 8420
+    },
+    {
+      "name": "library",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": [
+        "run",
+        "--directory",
+        "server",
+        "djmap",
+        "serve"
+      ],
+      "port": 8421
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+# Map layout: every tuning knob in one place. Plain names; change a number, rerun with --full.
+# Research and reasons: docs/research/map-layout-2026-12-02.md
+
+model = "map-layout/1"          # written as `source` on every song the model placed
+
+# The color wheel, in spectrum order, cool to warm. The first genre sits at the left of the map
+# and the rest follow clockwise. Hue is OKLCH degrees, the same as the sketch.
+genres = [
+  { id = "open",      name = "Open format", hue = 200 },
+  { id = "trap",      name = "Trap",        hue = 255 },
+  { id = "new",       name = "New school",  hue = 295 },
+  { id = "reggaeton", name = "Reggaeton",   hue = 338 },
+  { id = "old",       name = "Old school",  hue = 20 },
+  { id = "salsa",     name = "Salsa",       hue = 58 },
+  { id = "merengue",  name = "Merengue",    hue = 100 },
+]
+
+[distance]
+# How unlike two songs are, from 0 (same) to 1. A weighted mean of these parts.
+genre  = 0.40   # how far apart their genre mixes sit on the wheel
+era    = 0.30   # years apart, divided by era_years
+bpm    = 0.12   # BPM apart (half and double time folded), divided by bpm_span; skipped if unknown
+energy = 0.08
+mood   = 0.06
+scene  = 0.04   # different scene (Puerto Rico, Colombia, Spain...) counts as 1
+era_years = 15
+bpm_span  = 25
+
+# Shared artist is the strongest pull: a pair sharing an artist sits this much closer
+# (0 = no pull, 1 = on top of each other). Overlap is shared artists over the smaller list.
+artist_pull = 0.80
+
+[map]
+margin        = 0.03   # empty border around the wheel, in map units (the map is 0 to 1)
+bubble_fill   = 0.90   # how much of its slice of the wheel a bubble fills; under 1 leaves a gap
+min_songs     = 12     # an empty or tiny genre is sized as if it had this many songs
+max_bubble    = 0.80   # a bubble's radius is at most this share of the wheel's radius
+between_min   = 0.35   # a song whose second genre scores this much or more sits between the two
+min_gap       = 0.022  # dots keep at least this far apart (shrunk automatically in a full bubble)
+
+[solver]
+home_pull     = 0.06   # pull toward the song's genre home, against the pull of related songs
+inner_spread  = 2.5    # inside a bubble, two songs this unlike (D = 0.4) sit a bubble's width apart
+iterations    = 400    # full layout
+new_song_iterations = 80
+neighbors     = 5      # a new song starts from its nearest songs already on the map
+home_blend    = 0.30   # ...blended this much with its genre home

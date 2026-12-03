@@ -1,0 +1,27 @@
+[project]
+name = "djmap-server"
+version = "0.1.0"
+description = "Mac-side library server for the DJ transition map: Rekordbox in, file scan, search API"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "pyrekordbox>=0.4",
+    "mutagen>=1.47",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[project.scripts]
+djmap = "djmap.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["djmap"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

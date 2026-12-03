@@ -1,0 +1,268 @@
+{
+  "generated_at": "2026-12-02T22:00:00",
+  "versions": [
+    {
+      "path": "{ROOT}/Rekordbox library/Mil Tequilas x Me Rehúso.mp3",
+      "name_fixed": "Mil Tequilas x Me Rehúso",
+      "kind": "mashup",
+      "made_by": null,
+      "song_ids": [
+        "mil-tequilas--el-alfa",
+        "me-rehuso--danny-ocean"
+      ],
+      "bpm_in_name": null,
+      "pack": null,
+      "confidence": "medium",
+      "review": null
+    },
+    {
+      "path": "{ROOT}/Rekordbox library/Luigi Beltr†n 10K Pack/Me Reh£so x Yonaguni (Luigi Beltr†n 105-98 Transition Mashup).mp3",
+      "name_fixed": "Me Rehúso x Yonaguni (Luigi Beltrán 105-98 Transition Mashup)",
+      "kind": "transition",
+      "made_by": "Luigi Beltrán",
+      "song_ids": [
+        "me-rehuso--danny-ocean",
+        "yonaguni--bad-bunny"
+      ],
+      "bpm_in_name": 105,
+      "pack": "Luigi Beltrán 10K Pack",
+      "confidence": "high",
+      "review": null
+    },
+    {
+      "path": "{ROOT}/Rekordbox library/MI CUARTO VS ME REHUSO (MASHUP).mp3",
+      "name_fixed": "Mi Cuarto vs Me Rehúso (Mashup)",
+      "kind": "mashup",
+      "made_by": null,
+      "song_ids": [
+        "mi-cuarto--jerry-di",
+        "me-rehuso--danny-ocean"
+      ],
+      "bpm_in_name": null,
+      "pack": null,
+      "confidence": "high",
+      "review": null
+    },
+    {
+      "path": "{ROOT}/Rekordbox library/Danny Ocean Vs M83 - Me Rehuso (C-Mireles Midnight Edit).mp3",
+      "name_fixed": "Danny Ocean vs M83 - Me Rehúso (C-Mireles Midnight Edit)",
+      "kind": "edit",
+      "made_by": "C-Mireles",
+      "song_ids": [
+        "me-rehuso--danny-ocean"
+      ],
+      "bpm_in_name": null,
+      "pack": null,
+      "confidence": "high",
+      "review": null
+    },
+    {
+      "path": "{ROOT}/New, not in Rekordbox/Singles/Yonaguni.mp3",
+      "name_fixed": "Yonaguni",
+      "kind": "original",
+      "made_by": null,
+      "song_ids": [
+        "yonaguni--bad-bunny"
+      ],
+      "bpm_in_name": null,
+      "pack": null,
+      "confidence": "high",
+      "review": null
+    },
+    {
+      "path": "{ROOT}/New, not in Rekordbox/Singles/Tusa (Extended).mp3",
+      "name_fixed": "Tusa (Extended)",
+      "kind": "extended",
+      "made_by": null,
+      "song_ids": [
+        "tusa--karol-g"
+      ],
+      "bpm_in_name": null,
+      "pack": null,
+      "confidence": "high",
+      "review": null
+    },
+    {
+      "path": "{ROOT}/Rekordbox library/Lucas Cash Remixes/Hasta Abajo.wav",
+      "name_fixed": "Hasta Abajo (Lucas Cash Remix)",
+      "kind": "remix",
+      "made_by": "Lucas Cash",
+      "song_ids": [
+        "hasta-abajo--unknown"
+      ],
+      "bpm_in_name": null,
+      "pack": "Lucas Cash Remixes",
+      "confidence": "medium",
+      "review": null
+    },
+    {
+      "path": "{ROOT}/New, not in Rekordbox/Mixes/Reggaeton Mix 2024.mp3",
+      "name_fixed": "Reggaeton Mix 2024",
+      "kind": "mix",
+      "made_by": null,
+      "song_ids": [],
+      "bpm_in_name": null,
+      "pack": null,
+      "confidence": "low",
+      "review": "full mix with no tracklist"
+    },
+    {
+      "path": "{ROOT}/Rekordbox library/Titi Me Pregunt¢ x Party Rock (Luigi Beltr†n 111-130 Transition Mashup).mp3",
+      "name_fixed": "Tití Me Preguntó x Party Rock (Luigi Beltrán 111-130 Transition Mashup)",
+      "kind": "transition",
+      "made_by": "Luigi Beltrán",
+      "song_ids": [
+        "titi-me-pregunto--bad-bunny",
+        "party-rock-anthem--lmfao"
+      ],
+      "bpm_in_name": 111,
+      "pack": null,
+      "confidence": "high",
+      "review": null
+    },
+    {
+      "path": "{ROOT}/Rekordbox library/Otra Vez x Neverita.mp3",
+      "name_fixed": "Otra Vez x Neverita",
+      "kind": "mashup",
+      "made_by": null,
+      "song_ids": [
+        "otra-vez--zion-lennox",
+        "neverita--bad-bunny"
+      ],
+      "bpm_in_name": null,
+      "pack": null,
+      "confidence": "high",
+      "review": null
+    }
+  ],
+  "songs": [
+    {
+      "id": "me-rehuso--danny-ocean",
+      "title": "Me Rehúso",
+      "artists": [
+        "Danny Ocean"
+      ],
+      "aliases": [
+        "Me Reh£so",
+        "Me Rehuso"
+      ],
+      "style_guess": "reggaeton",
+      "style_confidence": "high",
+      "year_guess": 2016,
+      "year_confidence": "high"
+    },
+    {
+      "id": "mil-tequilas--el-alfa",
+      "title": "Mil Tequilas",
+      "artists": [
+        "El Alfa"
+      ],
+      "aliases": [],
+      "style_guess": "new school",
+      "style_confidence": "low",
+      "year_guess": null,
+      "year_confidence": "low"
+    },
+    {
+      "id": "yonaguni--bad-bunny",
+      "title": "Yonaguni",
+      "artists": [
+        "Bad Bunny"
+      ],
+      "aliases": [],
+      "style_guess": "reggaeton",
+      "style_confidence": "high",
+      "year_guess": 2021,
+      "year_confidence": "high"
+    },
+    {
+      "id": "mi-cuarto--jerry-di",
+      "title": "Mi Cuarto",
+      "artists": [
+        "Jerry Di"
+      ],
+      "aliases": [],
+      "style_guess": "reggaeton",
+      "style_confidence": "medium",
+      "year_guess": 2022,
+      "year_confidence": "medium"
+    },
+    {
+      "id": "tusa--karol-g",
+      "title": "Tusa",
+      "artists": [
+        "Karol G",
+        "Nicki Minaj"
+      ],
+      "aliases": [],
+      "style_guess": "reggaeton",
+      "style_confidence": "high",
+      "year_guess": 2019,
+      "year_confidence": "high"
+    },
+    {
+      "id": "hasta-abajo--unknown",
+      "title": "Hasta Abajo",
+      "artists": [],
+      "aliases": [],
+      "style_guess": "reggaeton",
+      "style_confidence": "low",
+      "year_guess": null,
+      "year_confidence": "low"
+    },
+    {
+      "id": "titi-me-pregunto--bad-bunny",
+      "title": "Tití Me Preguntó",
+      "artists": [
+        "Bad Bunny"
+      ],
+      "aliases": [
+        "Titi Me Pregunt¢",
+        "Titi Me PreguntÃ³"
+      ],
+      "style_guess": "reggaeton",
+      "style_confidence": "high",
+      "year_guess": 2022,
+      "year_confidence": "high"
+    },
+    {
+      "id": "party-rock-anthem--lmfao",
+      "title": "Party Rock Anthem",
+      "artists": [
+        "LMFAO"
+      ],
+      "aliases": [
+        "Party Rock"
+      ],
+      "style_guess": "open format",
+      "style_confidence": "high",
+      "year_guess": 2011,
+      "year_confidence": "high"
+    },
+    {
+      "id": "otra-vez--zion-lennox",
+      "title": "Otra Vez",
+      "artists": [
+        "Zion & Lennox",
+        "J Balvin"
+      ],
+      "aliases": [],
+      "style_guess": "reggaeton",
+      "style_confidence": "high",
+      "year_guess": 2016,
+      "year_confidence": "high"
+    },
+    {
+      "id": "neverita--bad-bunny",
+      "title": "Neverita",
+      "artists": [
+        "Bad Bunny"
+      ],
+      "aliases": [],
+      "style_guess": "reggaeton",
+      "style_confidence": "high",
+      "year_guess": 2022,
+      "year_confidence": "high"
+    }
+  ]
+}
