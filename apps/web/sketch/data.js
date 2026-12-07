@@ -126,6 +126,7 @@ export const LIB = {
   mode: 'sample', // 'live' once the server answers
   api: `${location.protocol}//${location.hostname}:8421/api`,
   neighbours: {}, // the placement model's nearest songs, by song id
+  stale: false, // a fix changed the library since the map was drawn
   map: null, // map v2 from the server: genres, bubbles, the reggaeton river, the English cutoff
 };
 // Testing against another server: ?api=http://host:port/api
@@ -195,25 +196,31 @@ function fromApi(s, ids) {
 // His lines are one way: "from goes well into to".
 const lineFromApi = (l) => ({ id: l.id, a: l.from_song_id, b: l.to_song_id, kind: 'line', note: l.note || '', steps: [] });
 
+// The server's library into the arrays every screen reads. Also used after a fix, in place.
+function applyLibrary(d) {
+  const m = d.map && Array.isArray(d.map.genres) && d.map.genres.length ? d.map : null;
+  if (m) {
+    LIB.map = { english_cutoff: 0.5, bubbles: {}, ...m };
+    GENRES.length = 0;
+    GENRES.push(...m.genres.map((g) => ({ id: g.id, name: g.name, hue: +g.hue, english_only: !!g.english_only })));
+    WORLD.w = WORLD.h = 1700;
+  }
+  const ids = m ? new Set(GENRES.map((g) => g.id)) : null;
+  SONGS.length = 0;
+  LINKS.length = 0;
+  SONGS.push(...d.songs.map((s) => fromApi(s, ids)));
+  index();
+  for (const l of d.links || []) LINKS.push(lineFromApi(l));
+  for (const l of d.implied_links || []) {
+    if (byId[l.from_song_id] && byId[l.to_song_id]) {
+      LINKS.push({ a: l.from_song_id, b: l.to_song_id, kind: 'mashup', versionIds: l.version_ids || [] });
+    }
+  }
+}
+
 export async function loadLibrary() {
   try {
-    const d = await api('/library', {}, 3500);
-    const m = d.map && Array.isArray(d.map.genres) && d.map.genres.length ? d.map : null;
-    if (m) {
-      LIB.map = { english_cutoff: 0.5, bubbles: {}, ...m };
-      GENRES.length = 0;
-      GENRES.push(...m.genres.map((g) => ({ id: g.id, name: g.name, hue: +g.hue, english_only: !!g.english_only })));
-      WORLD.w = WORLD.h = 1700;
-    }
-    const ids = m ? new Set(GENRES.map((g) => g.id)) : null;
-    SONGS.push(...d.songs.map((s) => fromApi(s, ids)));
-    index();
-    for (const l of d.links || []) LINKS.push(lineFromApi(l));
-    for (const l of d.implied_links || []) {
-      if (byId[l.from_song_id] && byId[l.to_song_id]) {
-        LINKS.push({ a: l.from_song_id, b: l.to_song_id, kind: 'mashup', versionIds: l.version_ids || [] });
-      }
-    }
+    applyLibrary(await api('/library', {}, 3500));
     LIB.mode = 'live';
     try {
       const r = await fetch('layout/neighbours.json', { cache: 'no-store' });
@@ -316,6 +323,20 @@ export async function deleteLink(id) {
   const i = LINKS.findIndex((l) => l.kind === 'line' && l.id === id);
   if (i >= 0) LINKS.splice(i, 1);
 }
+
+// ---------- the fix screen: what was read wrong, his fixes, and undo ----------
+// After a fix the library is read again in place; the map is built once, so it is redrawn
+// (a page reload) the next time he goes back to it.
+export async function reloadLibrary() {
+  applyLibrary(await api('/library', {}, 8000));
+  for (const k of Object.keys(versionCache)) delete versionCache[k];
+  LIB.stale = true;
+}
+export const loadReview = () => api('/review', {}, 8000);
+export const loadFixes = () => api('/corrections', {}, 8000);
+export const loadSongDetail = (id) => api(`/songs/${encodeURIComponent(id)}`);
+export const sendFix = (fix) => api('/corrections', { method: 'POST', body: JSON.stringify(fix) }, 15000);
+export const undoFix = (id) => api(`/corrections/${id}`, { method: 'DELETE' }, 15000);
 
 export const postPlay = (songId, fromId, ref) => api('/plays', {
   method: 'POST',

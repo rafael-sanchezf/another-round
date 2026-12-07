@@ -1,5 +1,6 @@
 // Wires the three screens (map, play, song) to one canvas, one animation loop and one search bar.
 import { SONGS, LIB, fold, song, versionCount, loadLibrary, searchApi, hiddenOnMap } from './data.js';
+import { createFix } from './fix.js';
 import { tint, paintGenres, rgba, approach, esc } from './core.js';
 import { loadArt, coverHTML } from './art.js';
 import { playLog } from './log.js';
@@ -34,10 +35,23 @@ const map = createMap({ root: document.getElementById('map'), onPlay: playFrom, 
 const songView = createSong({
   root: document.getElementById('song'),
   onPlay: playFrom,
+  onFix: (id) => fix.open(id),
   playedTonight: (id) => play.playedIds().has(id),
+});
+// The fix screen sits inside the Song tab; closing it goes back to the song page.
+const fix = createFix({
+  root: document.getElementById('song'),
+  onClose: (id) => songView.show(id || songView.current() || play.nowId()),
 });
 
 function setMode(m, songId) {
+  // A fix changed songs the map and play mode were built from: draw them again from the Mac.
+  if (LIB.stale && (m === 'map' || m === 'play')) {
+    history.replaceState(null, '', `#${m}`);
+    location.reload();
+    return;
+  }
+  if (fix.isOpen()) fix.close();
   mode = m;
   document.body.dataset.mode = m;
   document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.mode === m));
@@ -122,6 +136,7 @@ function closeSearch() {
 function choose(id) {
   closeSearch();
   if (mode === 'play') play.playFrom(id);
+  else if (mode === 'song' && fix.isOpen()) fix.openSong(id);
   else if (mode === 'song') songView.show(id);
   else map.focus(id);
 }

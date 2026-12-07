@@ -154,6 +154,10 @@ def create_app(db_path: str | Path = LIBRARY_DB, names_path: str | Path = NAMES_
     def library() -> dict:
         return call(queries.library)
 
+    @app.get("/api/review")
+    def review() -> dict:
+        return call(queries.review)
+
     @app.get("/api/songs/{song_id}/neighbours")
     def song_neighbours(song_id: str, limit: int = Query(10, ge=1, le=100)) -> dict:
         docs = [neighbours_file.get(), inbox_neighbours.get() if inbox_neighbours else None]

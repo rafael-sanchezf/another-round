@@ -284,6 +284,11 @@ Simple on purpose. No recipes, no play mode.
   mashup, full mix). A version points at every song inside it.
 - Search: type "Me Rehúso", see every version that contains it, by kind.
 - A screen to fix what was read wrong: merge two songs, split one, tag a mix's tracklist.
+  **Built 2026-12-03:** Fix on any song page opens it inside the Song tab. It lists the 152 files
+  the name reader flagged (102 "which song is this?", 2 sets with no tracklist), and fixes a file's
+  songs and kind, a song's name, artists, year and genre, merges and splits, each with undo and
+  kept through re-imports. Checked on a copy of his library, iPad and phone sizes.
+  `docs/design/screens.md`, "The fix screen".
 - The map: canvas with his style groups; drag songs on, draw a line between two.
 - A mashup of two songs appears as a ready-made line between them.
 - Opens in the iPad's browser from the Mac, same wifi.

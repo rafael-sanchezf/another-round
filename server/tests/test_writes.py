@@ -132,6 +132,23 @@ def test_tag_a_mix_tracklist(api):
     assert lib_song(api, TUSA)["version_count"] == 1
 
 
+def test_needs_a_look_lists_unsure_files_until_he_clears_them(api):
+    q = api.get("/api/review").json()
+    assert [(f["name"], f["reason"]) for f in q["files"]] == [("Reggaeton Mix 2024", "tracklist")]
+    assert q["total"] == 1 and [r["id"] for r in q["reasons"]] == ["tracklist", "which", "artist", "check"]
+    mix = q["files"][0]["id"]
+    # tagging the tracklist alone keeps the note: he says when it is done
+    api.post("/api/corrections", json={"type": "set_songs", "version_id": mix, "song_ids": [TUSA, ME]})
+    q = api.get("/api/review").json()
+    assert q["files"][0]["reason"] == "tracklist" and q["files"][0]["review"] == "full mix with no tracklist"
+    done = api.post("/api/corrections", json={"type": "set_version", "version_id": mix, "review": None})
+    assert done.status_code == 201 and api.get("/api/review").json()["total"] == 0
+    api.lib.run()  # a re-import reads the note from the names file again; his "done" still wins
+    assert api.get("/api/review").json()["total"] == 0
+    api.delete(f"/api/corrections/{done.json()['id']}")
+    assert api.get("/api/review").json()["total"] == 1
+
+
 def test_merge_two_songs_and_undo(api):
     api.put(f"/api/placements/{YONAGUNI}", json={"x": 0.3, "y": 0.3})
     link = api.post("/api/links", json={"from_song_id": TUSA, "to_song_id": YONAGUNI}).json()

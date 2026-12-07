@@ -47,6 +47,13 @@ From `server/`:
 
 Tests: `uv run pytest`. Rekordbox tracks with no file found: `uv run djmap report`.
 
+Trying fixes without touching his library: copy the database, then run the `library-test` entry in
+`.claude/launch.json` (port 8422) and open the sketch with `?api=http://<host>:8422/api`.
+
+```bash
+python3 -c "import sqlite3; s=sqlite3.connect('../data/library.db'); d=sqlite3.connect('../data/library-test.db'); s.backup(d)"
+```
+
 ## Back into Rekordbox
 
 ```bash
@@ -92,6 +99,7 @@ put a token in front before the server runs anywhere public. CORS is open to any
 | `GET /api/songs/{id}/drafts?limit=20&min_confidence=0` | Every draft out of the song, best confidence first, superseded ones last. A draft becomes his only through `POST /api/links/{id}/recipe` with `status` `accepted` (create the link first if there is none). |
 | `GET /api/plays?limit=` | Plays, newest first. |
 | `GET /api/corrections` | His fixes, newest first, each with the rows it wrote. |
+| `GET /api/review` | The fix screen's "needs a look" list: every file the names step left a `review` note on, or that holds no song, as in search, each with a `reason` (`tracklist`, `which`, `artist`, `check`), plus `reasons` (id, label, count) and `total`. A file leaves the list when he clears its note. |
 | `GET /api/health` | Up, and when the last import finished. |
 
 **Write** (JSON bodies)
@@ -139,8 +147,9 @@ Correction types:
   the first is hidden. Chains follow through (a into b, b into c).
 - `split` `{song_id, version_ids, new_song: {title, artists?, style?, year?}}`: those files hold a new
   song instead. Undo deletes the new song.
-- `set_version` `{version_id, kind?, name_fixed?, made_by?, pack?, bpm?, musical_key?}`, for example
-  `{"type": "set_version", "version_id": 12, "kind": "remix"}`.
+- `set_version` `{version_id, kind?, name_fixed?, made_by?, pack?, bpm?, musical_key?, review?}`, for
+  example `{"type": "set_version", "version_id": 12, "kind": "remix"}`. `"review": null` is the fix
+  screen's "it looks right now": the names step's note is cleared and stays cleared on re-import.
 - `set_songs` `{version_id, song_ids}`: the songs inside a file, in order. For a mix this is its
   tracklist, and its neighbours become implied links.
 - `set_song` `{song_id, title?, artists?, style?, year?, aliases?}`.

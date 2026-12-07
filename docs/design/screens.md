@@ -91,6 +91,30 @@ idea." A sketch, not a spec: sizes, colors and wording are open.
 - **Song card:** a song between two genres names both ("Reggaeton / Pop"); with no release year,
   the era the model placed it in, marked "around 2022".
 
+## The fix screen (built 2026-12-03, phase 1)
+
+Fixing by hand what the name reader got wrong. Inside the Song tab, opened with **Fix** beside
+"Play from here" on a song page, so the three screens stay three. `apps/web/sketch/fix.js`.
+
+- **Left, "Needs a look":** the 152 files the name reader was unsure of, grouped by why: sets with
+  no tracklist (2), which song is this (102), a song with no artist, check how it was read. Two
+  files with the same name say which folder each sits in. A second tab, **Your fixes**, lists every
+  fix newest first, each with Undo.
+- **Right, a file:** what the name reader was unsure of, quoted; the songs in it (for a set, its
+  tracklist in order), each with move up or down, remove, "It's a different song" and "Fix this
+  song"; a search to add a song; what kind of file it is (original to other). Songs are staged and
+  saved with one button; the kind saves on tap. **It looks right now** clears the note and opens
+  the next file.
+- **Right, a song:** title, artists, year and genre (saved with one button); its files, tap one to
+  fix it, tick some to split them off into another song (one already in the library, or a new one
+  named on the spot); and "Same song as another?", a search and a confirm to merge.
+- Every fix goes to the Mac at once, is kept through every re-import, and shows a toast with Undo.
+  The map and play mode were built before the fix, so they are drawn again from the Mac when he
+  goes back to them.
+- Phone: the list or the file, one at a time; "Needs a look" in the top row goes back to the list.
+- Not yet: a song not in his library cannot be added to a set's tracklist (the server only takes
+  songs it knows); naming one inside a file works through a split.
+
 ## Play mode, revised: the branch view (Rafa, 2026-12-02 evening, replaced the same night)
 
 Chosen from three layouts drawn in chat. Replaces the three columns below.

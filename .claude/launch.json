@@ -21,6 +21,22 @@
         "serve"
       ],
       "port": 8421
+    },
+    {
+      "name": "library-test",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": [
+        "run",
+        "--directory",
+        "server",
+        "djmap",
+        "--db",
+        "../data/library-test.db",
+        "serve",
+        "--port",
+        "8422"
+      ],
+      "port": 8422
     }
   ]
 }

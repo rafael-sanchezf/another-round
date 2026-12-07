@@ -273,7 +273,8 @@ def derive(conn: sqlite3.Connection) -> None:
                      (bpm, bpm_src, key, key_src, v["id"]))
 
 
-VERSION_FIELDS = {"name_fixed", "kind", "made_by", "pack", "bpm", "musical_key"}
+# review: the names step's note on a file; he clears it on the fix screen once it looks right
+VERSION_FIELDS = {"name_fixed", "kind", "made_by", "pack", "bpm", "musical_key", "review"}
 SONG_FIELDS = {"title", "artists", "style", "year"}
 
 

@@ -7,11 +7,12 @@ import { tint, rgba, esc } from './core.js';
 import { coverHTML, avatarHTML, artOf, blendHTML } from './art.js';
 import { playLog, ago } from './log.js';
 
-export function createSong({ root, onPlay, playedTonight }) {
+export function createSong({ root, onPlay, onFix, playedTonight }) {
   const body = root.querySelector('.scroll');
   let current = null;
 
   function show(id, refresh = false) {
+    if (!song(id)) return; // merged away or gone: keep the page that is up
     current = id;
     // Live: the files come from the server once; draw now, then again when they arrive.
     if (LIB.mode === 'live' && !refresh) {
@@ -43,7 +44,7 @@ export function createSong({ root, onPlay, playedTonight }) {
             <div><b>${len}</b><span>Length</span></div>
           </div>
           ${a.album ? `<p class="album">From ${esc(a.album)}</p>` : ''}
-          <button class="play-btn">Play from here</button>
+          <div class="hero-btns"><button class="play-btn">Play from here</button><button class="fix-btn">Fix</button></div>
         </div>
       </div>
 
@@ -90,6 +91,7 @@ export function createSong({ root, onPlay, playedTonight }) {
       </section>`;
 
     body.querySelector('.play-btn').onclick = () => onPlay(id);
+    body.querySelector('.fix-btn').onclick = () => onFix(id);
     body.querySelectorAll('.go').forEach((el) => {
       el.onclick = () => show(el.dataset.id);
     });

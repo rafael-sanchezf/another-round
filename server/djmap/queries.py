@@ -251,6 +251,49 @@ def song(conn: sqlite3.Connection, song_id: str) -> dict | None:
     return out
 
 
+# The fix screen's "needs a look" list: why a file is on it, in the order he works through them.
+REVIEW_REASONS = [
+    ("tracklist", "Sets with no tracklist"),
+    ("which", "Which song is this?"),
+    ("artist", "A song with no artist"),
+    ("check", "Check how it was read"),
+]
+
+
+def _review_reason(v: dict) -> str:
+    note = (v["review"] or "").casefold()
+    if not v["songs"] or "tracklist" in note:
+        return "tracklist"
+    if "no known artist" in note:
+        return "artist"
+    if note.startswith("title only: which") or "which song" in note or "unclear" in note:
+        return "which"
+    return "check"
+
+
+def review(conn: sqlite3.Connection) -> dict:
+    """Files the names step was unsure of (a review note) or that hold no song, until he fixes them
+    or says they look right (set_version with review null, which every import keeps)."""
+    last = _last_played_by_version(conn)
+    songs_of = _songs_by_version(conn)
+    rb = _rekordbox_by_version(conn)
+    files = []
+    for v in conn.execute("SELECT * FROM version WHERE present=1 ORDER BY id"):
+        d = _version_dict(v, last, songs_of, rb)
+        if not d["review"] and d["songs"]:
+            continue
+        d["reason"] = _review_reason(d)
+        files.append(d)
+    order = {k: i for i, (k, _) in enumerate(REVIEW_REASONS)}
+    files.sort(key=lambda d: (order[d["reason"]], d["name"].casefold()))
+    counts = Counter(d["reason"] for d in files)
+    return {
+        "reasons": [{"id": k, "label": label, "count": counts.get(k, 0)} for k, label in REVIEW_REASONS],
+        "files": files,
+        "total": len(files),
+    }
+
+
 def library(conn: sqlite3.Connection) -> dict:
     last = _last_played_by_version(conn)
     merged = _merged(conn)
